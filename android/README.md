@@ -127,6 +127,8 @@ adb push promo.mp4   /sdcard/Android/data/hk.mtr.pids/files/ads/
 
 ## 授权提醒
 
+本仓库**代码**以 GPL-3.0 发布，**文档与素材**以 CC BY-SA 4.0 发布，详见根目录 README 的 Licence 一节。
+
 `genki_min2_tw_b.otf` 为 SIL OFL 1.1（许可原文在 `assets/OFL-GenKiMin2TW.txt`），可随 APK 分发。
 **`myriad_pro_semibold.otf` 是 Adobe 商业字体**，随 APK 分发需要对应的嵌入授权——发布前请确认授权范围，
 或替换为开源字体（只需替换 `res/font/myriad_pro_semibold.otf` 这一个文件，代码无需改动）。

@@ -196,3 +196,25 @@ MTR.PIDS/
 
 Phase 1 foundation plus the first parts of the Phase 2 visual/advertising work.
 Weather is still a placeholder (`26°C`).
+
+## Licence
+
+- **Source code** — the WPF desktop app, the Kotlin/Compose app in `android/` and the
+  build scripts are licensed under the **GNU General Public License v3.0**:
+  see [LICENSE](LICENSE).
+- **Documentation and artwork** — this README, `Docs/`, `Promo/`, `Weather_icon/` and the
+  launcher/application icon generated from `mtr-logo.png` are licensed under
+  **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**:
+  see [LICENSE-CONTENT.txt](LICENSE-CONTENT.txt).
+
+Neither licence covers the following, which keep their own terms:
+
+| Item | Terms |
+|---|---|
+| `Resources/Fonts/MyriadPro-*.otf`, `android/app/src/main/res/font/myriad_pro_semibold.otf` | Commercial Adobe font. **Not** redistributable under the GPL or CC BY-SA — hold your own licence or swap in an open font before publishing. |
+| `Resources/Fonts/GenKiMin2TW-B.otf`, `Resources/Fonts/NotoSerifTC-Regular.ttf` | SIL Open Font Licence 1.1 — see `Resources/Fonts/OFL-*.txt` |
+| MTR name, emblem and Next Train API data | Owned by MTR Corporation; not licensed by this project |
+
+This is an unofficial simulator built for demonstration and study. It is not affiliated
+with, endorsed by or licensed by MTR Corporation.
+
