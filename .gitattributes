@@ -1,0 +1,10 @@
+* text=auto
+
+# Shell scripts must keep LF so they run on CI/Linux.
+*.sh    text eol=lf
+gradlew text eol=lf
+
+# Windows scripts and XAML stay CRLF.
+*.bat   text eol=crlf
+*.xaml  text eol=crlf
+*.csproj text eol=crlf
