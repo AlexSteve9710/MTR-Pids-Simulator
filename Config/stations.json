@@ -1,0 +1,812 @@
+[
+  {
+    "code": "TWL",
+    "zh": "荃灣綫",
+    "en": "Tsuen Wan Line",
+    "color": "#FF0000",
+    "stations": [
+      {
+        "code": "TSW",
+        "zh": "荃灣",
+        "en": "Tsuen Wan",
+        "sc": "荃湾"
+      },
+      {
+        "code": "TWH",
+        "zh": "大窩口",
+        "en": "Tai Wo Hau",
+        "sc": "大窝口"
+      },
+      {
+        "code": "KWH",
+        "zh": "葵興",
+        "en": "Kwai Hing",
+        "sc": "葵兴"
+      },
+      {
+        "code": "KWF",
+        "zh": "葵芳",
+        "en": "Kwai Fong",
+        "sc": "葵芳"
+      },
+      {
+        "code": "LAK",
+        "zh": "茘景",
+        "en": "Lai King",
+        "sc": "荔景"
+      },
+      {
+        "code": "MEF",
+        "zh": "美孚",
+        "en": "Mei Foo",
+        "sc": "美孚"
+      },
+      {
+        "code": "LCK",
+        "zh": "茘枝角",
+        "en": "Lai Chi Kok",
+        "sc": "荔枝角"
+      },
+      {
+        "code": "CSW",
+        "zh": "長沙灣",
+        "en": "Cheung Sha Wan",
+        "sc": "长沙湾"
+      },
+      {
+        "code": "SSP",
+        "zh": "深水埗",
+        "en": "Sham Shui Po",
+        "sc": "深水埗"
+      },
+      {
+        "code": "PRE",
+        "zh": "太子",
+        "en": "Prince Edward",
+        "sc": "太子"
+      },
+      {
+        "code": "MOK",
+        "zh": "旺角",
+        "en": "Mong Kok",
+        "sc": "旺角"
+      },
+      {
+        "code": "YMT",
+        "zh": "油麻地",
+        "en": "Yau Ma Tei",
+        "sc": "油麻地"
+      },
+      {
+        "code": "JOR",
+        "zh": "佐敦",
+        "en": "Jordan",
+        "sc": "佐敦"
+      },
+      {
+        "code": "TST",
+        "zh": "尖沙咀",
+        "en": "Tsim Sha Tsui",
+        "sc": "尖沙咀"
+      },
+      {
+        "code": "ADM",
+        "zh": "金鐘",
+        "en": "Admiralty",
+        "sc": "金钟"
+      },
+      {
+        "code": "CEN",
+        "zh": "中環",
+        "en": "Central",
+        "sc": "中环"
+      }
+    ],
+    "sc": "荃湾线"
+  },
+  {
+    "code": "ISL",
+    "zh": "港島綫",
+    "en": "Island Line",
+    "color": "#007DC5",
+    "stations": [
+      {
+        "code": "CHW",
+        "zh": "柴灣",
+        "en": "Chai Wan",
+        "sc": "柴湾"
+      },
+      {
+        "code": "HFC",
+        "zh": "杏花邨",
+        "en": "Heng Fa Chuen",
+        "sc": "杏花邨"
+      },
+      {
+        "code": "SKW",
+        "zh": "筲箕灣",
+        "en": "Shau Kei Wan",
+        "sc": "筲箕湾"
+      },
+      {
+        "code": "SWH",
+        "zh": "西灣河",
+        "en": "Sai Wan Ho",
+        "sc": "西湾河"
+      },
+      {
+        "code": "TAK",
+        "zh": "太古",
+        "en": "Tai Koo",
+        "sc": "太古"
+      },
+      {
+        "code": "QUB",
+        "zh": "鰂魚涌",
+        "en": "Quarry Bay",
+        "sc": "鲗鱼涌"
+      },
+      {
+        "code": "NOP",
+        "zh": "北角",
+        "en": "North Point",
+        "sc": "北角"
+      },
+      {
+        "code": "FOH",
+        "zh": "炮台山",
+        "en": "Fortress Hill",
+        "sc": "炮台山"
+      },
+      {
+        "code": "TIH",
+        "zh": "天后",
+        "en": "Tin Hau",
+        "sc": "天后"
+      },
+      {
+        "code": "CAB",
+        "zh": "銅鑼灣",
+        "en": "Causeway Bay",
+        "sc": "铜锣湾"
+      },
+      {
+        "code": "WAC",
+        "zh": "灣仔",
+        "en": "Wan Chai",
+        "sc": "湾仔"
+      },
+      {
+        "code": "ADM",
+        "zh": "金鐘",
+        "en": "Admiralty",
+        "sc": "金钟"
+      },
+      {
+        "code": "CEN",
+        "zh": "中環",
+        "en": "Central",
+        "sc": "中环"
+      },
+      {
+        "code": "SHW",
+        "zh": "上環",
+        "en": "Sheung Wan",
+        "sc": "上环"
+      },
+      {
+        "code": "SYP",
+        "zh": "西營盤",
+        "en": "Sai Ying Pun",
+        "sc": "西营盘"
+      },
+      {
+        "code": "HKU",
+        "zh": "香港大學",
+        "en": "HKU",
+        "sc": "香港大学"
+      },
+      {
+        "code": "KET",
+        "zh": "堅尼地城",
+        "en": "Kennedy Town",
+        "sc": "坚尼地城"
+      }
+    ],
+    "sc": "港岛线"
+  },
+  {
+    "code": "KTL",
+    "zh": "觀塘綫",
+    "en": "Kwun Tong Line",
+    "color": "#1A9431",
+    "stations": [
+      {
+        "code": "TIK",
+        "zh": "調景嶺",
+        "en": "Tiu Keng Leng",
+        "sc": "调景岭"
+      },
+      {
+        "code": "YAT",
+        "zh": "油塘",
+        "en": "Yau Tong",
+        "sc": "油塘"
+      },
+      {
+        "code": "LAT",
+        "zh": "藍田",
+        "en": "Lam Tin",
+        "sc": "蓝田"
+      },
+      {
+        "code": "KWT",
+        "zh": "觀塘",
+        "en": "Kwun Tong",
+        "sc": "观塘"
+      },
+      {
+        "code": "NTK",
+        "zh": "牛頭角",
+        "en": "Ngau Tau Kok",
+        "sc": "牛头角"
+      },
+      {
+        "code": "KOB",
+        "zh": "九龍灣",
+        "en": "Kowloon Bay",
+        "sc": "九龙湾"
+      },
+      {
+        "code": "CHH",
+        "zh": "彩虹",
+        "en": "Choi Hung",
+        "sc": "彩虹"
+      },
+      {
+        "code": "DIH",
+        "zh": "鑽石山",
+        "en": "Diamond Hill",
+        "sc": "钻石山"
+      },
+      {
+        "code": "WTS",
+        "zh": "黃大仙",
+        "en": "Wong Tai Sin",
+        "sc": "黄大仙"
+      },
+      {
+        "code": "LOF",
+        "zh": "樂富",
+        "en": "Lok Fu",
+        "sc": "乐富"
+      },
+      {
+        "code": "KOT",
+        "zh": "九龍塘",
+        "en": "Kowloon Tong",
+        "sc": "九龙塘"
+      },
+      {
+        "code": "SKM",
+        "zh": "石硤尾",
+        "en": "Shek Kip Mei",
+        "sc": "石硖尾"
+      },
+      {
+        "code": "PRE",
+        "zh": "太子",
+        "en": "Prince Edward",
+        "sc": "太子"
+      },
+      {
+        "code": "MOK",
+        "zh": "旺角",
+        "en": "Mong Kok",
+        "sc": "旺角"
+      },
+      {
+        "code": "YMT",
+        "zh": "油麻地",
+        "en": "Yau Ma Tei",
+        "sc": "油麻地"
+      },
+      {
+        "code": "HOM",
+        "zh": "何文田",
+        "en": "Ho Man Tin",
+        "sc": "何文田"
+      },
+      {
+        "code": "WHA",
+        "zh": "黃埔",
+        "en": "Whampoa",
+        "sc": "黄埔"
+      }
+    ],
+    "sc": "观塘线"
+  },
+  {
+    "code": "TKL",
+    "zh": "將軍澳綫",
+    "en": "Tseung Kwan O Line",
+    "color": "#7D499D",
+    "stations": [
+      {
+        "code": "POA",
+        "zh": "寶琳",
+        "en": "Po Lam",
+        "sc": "宝琳"
+      },
+      {
+        "code": "HAH",
+        "zh": "坑口",
+        "en": "Hang Hau",
+        "sc": "坑口"
+      },
+      {
+        "code": "TKO",
+        "zh": "將軍澳",
+        "en": "Tseung Kwan O",
+        "sc": "将军澳"
+      },
+      {
+        "code": "TIK",
+        "zh": "調景嶺",
+        "en": "Tiu Keng Leng",
+        "sc": "调景岭"
+      },
+      {
+        "code": "YAT",
+        "zh": "油塘",
+        "en": "Yau Tong",
+        "sc": "油塘"
+      },
+      {
+        "code": "QUB",
+        "zh": "鰂魚涌",
+        "en": "Quarry Bay",
+        "sc": "鲗鱼涌"
+      },
+      {
+        "code": "NOP",
+        "zh": "北角",
+        "en": "North Point",
+        "sc": "北角"
+      },
+      {
+        "code": "LHP",
+        "zh": "康城",
+        "en": "LOHAS Park",
+        "sc": "康城"
+      }
+    ],
+    "sc": "将军澳线"
+  },
+  {
+    "code": "TCL",
+    "zh": "東涌綫",
+    "en": "Tung Chung Line",
+    "color": "#F7943E",
+    "stations": [
+      {
+        "code": "TUC",
+        "zh": "東涌",
+        "en": "Tung Chung",
+        "sc": "东涌"
+      },
+      {
+        "code": "SUN",
+        "zh": "欣澳",
+        "en": "Sunny Bay",
+        "sc": "欣澳"
+      },
+      {
+        "code": "TSY",
+        "zh": "青衣",
+        "en": "Tsing Yi",
+        "sc": "青衣"
+      },
+      {
+        "code": "LAK",
+        "zh": "茘景",
+        "en": "Lai King",
+        "sc": "荔景"
+      },
+      {
+        "code": "NAC",
+        "zh": "南昌",
+        "en": "Nam Cheong",
+        "sc": "南昌"
+      },
+      {
+        "code": "OLY",
+        "zh": "奧運",
+        "en": "Olympic",
+        "sc": "奥运"
+      },
+      {
+        "code": "KOW",
+        "zh": "九龍",
+        "en": "Kowloon",
+        "sc": "九龙"
+      },
+      {
+        "code": "HOK",
+        "zh": "香港",
+        "en": "Hong Kong",
+        "sc": "香港"
+      }
+    ],
+    "sc": "东涌线"
+  },
+  {
+    "code": "DRL",
+    "zh": "迪士尼綫",
+    "en": "Disneyland Resort Line",
+    "color": "#F173AC",
+    "stations": [
+      {
+        "code": "SUN",
+        "zh": "欣澳",
+        "en": "Sunny Bay",
+        "sc": "欣澳"
+      },
+      {
+        "code": "DIS",
+        "zh": "迪士尼",
+        "en": "Disneyland Resort",
+        "sc": "迪士尼"
+      }
+    ],
+    "sc": "迪士尼线"
+  },
+  {
+    "code": "EAL",
+    "zh": "東鐵綫",
+    "en": "East Rail Line",
+    "color": "#53B7E8",
+    "stations": [
+      {
+        "code": "LOW",
+        "zh": "羅湖",
+        "en": "Lo Wu",
+        "sc": "罗湖"
+      },
+      {
+        "code": "SHS",
+        "zh": "上水",
+        "en": "Sheung Shui",
+        "sc": "上水"
+      },
+      {
+        "code": "FAN",
+        "zh": "粉嶺",
+        "en": "Fanling",
+        "sc": "粉岭"
+      },
+      {
+        "code": "TWO",
+        "zh": "太和",
+        "en": "Tai Wo",
+        "sc": "太和"
+      },
+      {
+        "code": "TAP",
+        "zh": "大埔墟",
+        "en": "Tai Po Market",
+        "sc": "大埔墟"
+      },
+      {
+        "code": "UNI",
+        "zh": "大學",
+        "en": "University",
+        "sc": "大学"
+      },
+      {
+        "code": "FOT",
+        "zh": "火炭",
+        "en": "Fo Tan",
+        "sc": "火炭"
+      },
+      {
+        "code": "SHT",
+        "zh": "沙田",
+        "en": "Sha Tin",
+        "sc": "沙田"
+      },
+      {
+        "code": "TAW",
+        "zh": "大圍",
+        "en": "Tai Wai",
+        "sc": "大围"
+      },
+      {
+        "code": "KOT",
+        "zh": "九龍塘",
+        "en": "Kowloon Tong",
+        "sc": "九龙塘"
+      },
+      {
+        "code": "MKK",
+        "zh": "旺角東",
+        "en": "Mong Kok East",
+        "sc": "旺角东"
+      },
+      {
+        "code": "HUH",
+        "zh": "紅磡",
+        "en": "Hung Hom",
+        "sc": "红磡"
+      },
+      {
+        "code": "EXC",
+        "zh": "會展",
+        "en": "Exhibition Centre",
+        "sc": "会展"
+      },
+      {
+        "code": "ADM",
+        "zh": "金鐘",
+        "en": "Admiralty",
+        "sc": "金钟"
+      },
+      {
+        "code": "LMC",
+        "zh": "落馬洲",
+        "en": "Lok Ma Chau",
+        "sc": "落马洲"
+      }
+    ],
+    "sc": "东铁线"
+  },
+  {
+    "code": "TML",
+    "zh": "屯馬綫",
+    "en": "Tuen Ma Line",
+    "color": "#923011",
+    "stations": [
+      {
+        "code": "TUM",
+        "zh": "屯門",
+        "en": "Tuen Mun",
+        "sc": "屯门"
+      },
+      {
+        "code": "SIH",
+        "zh": "兆康",
+        "en": "Siu Hong",
+        "sc": "兆康"
+      },
+      {
+        "code": "TIS",
+        "zh": "天水圍",
+        "en": "Tin Shui Wai",
+        "sc": "天水围"
+      },
+      {
+        "code": "LOP",
+        "zh": "朗屏",
+        "en": "Long Ping",
+        "sc": "朗屏"
+      },
+      {
+        "code": "YUL",
+        "zh": "元朗",
+        "en": "Yuen Long",
+        "sc": "元朗"
+      },
+      {
+        "code": "KSR",
+        "zh": "錦上路",
+        "en": "Kam Sheung Road",
+        "sc": "锦上路"
+      },
+      {
+        "code": "TWW",
+        "zh": "荃灣西",
+        "en": "Tsuen Wan West",
+        "sc": "荃湾西"
+      },
+      {
+        "code": "MEF",
+        "zh": "美孚",
+        "en": "Mei Foo",
+        "sc": "美孚"
+      },
+      {
+        "code": "NAC",
+        "zh": "南昌",
+        "en": "Nam Cheong",
+        "sc": "南昌"
+      },
+      {
+        "code": "AUS",
+        "zh": "柯士甸",
+        "en": "Austin",
+        "sc": "柯士甸"
+      },
+      {
+        "code": "ETS",
+        "zh": "尖東",
+        "en": "East Tsim Sha Tsui",
+        "sc": "尖东"
+      },
+      {
+        "code": "HUH",
+        "zh": "紅磡",
+        "en": "Hung Hom",
+        "sc": "红磡"
+      },
+      {
+        "code": "HOM",
+        "zh": "何文田",
+        "en": "Ho Man Tin",
+        "sc": "何文田"
+      },
+      {
+        "code": "TKW",
+        "zh": "土瓜灣",
+        "en": "To Kwa Wan",
+        "sc": "土瓜湾"
+      },
+      {
+        "code": "SUW",
+        "zh": "宋皇臺",
+        "en": "Sung Wong Toi",
+        "sc": "宋皇台"
+      },
+      {
+        "code": "KAT",
+        "zh": "啟德",
+        "en": "Kai Tak",
+        "sc": "启德"
+      },
+      {
+        "code": "DIH",
+        "zh": "鑽石山",
+        "en": "Diamond Hill",
+        "sc": "钻石山"
+      },
+      {
+        "code": "HIK",
+        "zh": "顯徑",
+        "en": "Hin Keng",
+        "sc": "显径"
+      },
+      {
+        "code": "TAW",
+        "zh": "大圍",
+        "en": "Tai Wai",
+        "sc": "大围"
+      },
+      {
+        "code": "CKT",
+        "zh": "車公廟",
+        "en": "Che Kung Temple",
+        "sc": "车公庙"
+      },
+      {
+        "code": "STW",
+        "zh": "沙田圍",
+        "en": "Sha Tin Wai",
+        "sc": "沙田围"
+      },
+      {
+        "code": "CIO",
+        "zh": "第一城",
+        "en": "City One",
+        "sc": "第一城"
+      },
+      {
+        "code": "SHM",
+        "zh": "石門",
+        "en": "Shek Mun",
+        "sc": "石门"
+      },
+      {
+        "code": "TSH",
+        "zh": "大水坑",
+        "en": "Tai Shui Hang",
+        "sc": "大水坑"
+      },
+      {
+        "code": "HEO",
+        "zh": "恆安",
+        "en": "Heng On",
+        "sc": "恒安"
+      },
+      {
+        "code": "MOS",
+        "zh": "馬鞍山",
+        "en": "Ma On Shan",
+        "sc": "马鞍山"
+      },
+      {
+        "code": "WKS",
+        "zh": "烏溪沙",
+        "en": "Wu Kai Sha",
+        "sc": "乌溪沙"
+      }
+    ],
+    "sc": "屯马线"
+  },
+  {
+    "code": "SIL",
+    "zh": "南港島綫",
+    "en": "South Island Line",
+    "color": "#BAC429",
+    "stations": [
+      {
+        "code": "SOH",
+        "zh": "海怡半島",
+        "en": "South Horizons",
+        "sc": "海怡半岛"
+      },
+      {
+        "code": "LET",
+        "zh": "利東",
+        "en": "Lei Tung",
+        "sc": "利东"
+      },
+      {
+        "code": "WCH",
+        "zh": "黃竹坑",
+        "en": "Wong Chuk Hang",
+        "sc": "黄竹坑"
+      },
+      {
+        "code": "OCP",
+        "zh": "海洋公園",
+        "en": "Ocean Park",
+        "sc": "海洋公园"
+      },
+      {
+        "code": "ADM",
+        "zh": "金鐘",
+        "en": "Admiralty",
+        "sc": "金钟"
+      }
+    ],
+    "sc": "南港岛线"
+  },
+  {
+    "code": "AEL",
+    "zh": "機場快綫",
+    "en": "Airport Express",
+    "color": "#00888A",
+    "stations": [
+      {
+        "code": "AWE",
+        "zh": "博覽館",
+        "en": "AsiaWorld-Expo",
+        "sc": "博览馆"
+      },
+      {
+        "code": "AIR",
+        "zh": "機場",
+        "en": "Airport",
+        "sc": "机场"
+      },
+      {
+        "code": "TSY",
+        "zh": "青衣",
+        "en": "Tsing Yi",
+        "sc": "青衣"
+      },
+      {
+        "code": "KOW",
+        "zh": "九龍",
+        "en": "Kowloon",
+        "sc": "九龙"
+      },
+      {
+        "code": "HOK",
+        "zh": "香港",
+        "en": "Hong Kong",
+        "sc": "香港"
+      }
+    ],
+    "sc": "机场快线"
+  }
+]

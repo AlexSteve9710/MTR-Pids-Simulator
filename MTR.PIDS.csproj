@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>MTR.PIDS</RootNamespace>
+    <AssemblyName>MTR.PIDS</AssemblyName>
+    <ApplicationIcon>Resources\mtr-logo.ico</ApplicationIcon>
+    <!-- The Android port is a separate Gradle project; keep it out of the WPF build. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);android/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Resources\mtr-logo.png" />
+    <Resource Include="Resources\Fonts\*.ttf" />
+    <Resource Include="Resources\Fonts\*.otf" Exclude="Resources\Fonts\GenKiMin2TW-B.otf;Resources\Fonts\MyriadPro-Semibold.otf" />
+    <None Update="Resources\Fonts\GenKiMin2TW-B.otf" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Loaded from their file URIs at runtime (Latin text, digits on the PIDS display). -->
+    <None Update="Resources\Fonts\MyriadPro-Regular.otf" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Resources\Fonts\MyriadPro-Semibold.otf" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Resources\Fonts\OFL-*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Config\stations.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Ads\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Promo\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Weather_icon\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
