@@ -1,0 +1,51 @@
+package hk.mtr.pids.data
+
+import android.content.Context
+import org.json.JSONObject
+
+/** Persists [PidsConfig] as JSON in SharedPreferences (the settings.json equivalent). */
+class SettingsStore(context: Context) {
+
+    private val prefs = context.getSharedPreferences("mtr.pids", Context.MODE_PRIVATE)
+
+    fun load(): PidsConfig {
+        val raw = prefs.getString(KEY, null) ?: return PidsConfig()
+        return runCatching {
+            val json = JSONObject(raw)
+            PidsConfig(
+                lineCode = json.optString("lineCode", "TWL"),
+                stationCode = json.optString("stationCode", "TSW"),
+                direction = json.optString("direction", "UP").let { if (it == "DOWN") "DOWN" else "UP" },
+                language = json.optString("language", "TC").let { if (it in setOf("TC", "SC", "EN")) it else "TC" },
+                simulation = json.optBoolean("simulation", true),
+                rotateLanguage = json.optBoolean("rotateLanguage", true),
+                showAds = json.optBoolean("showAds", true),
+                showModeLabel = json.optBoolean("showModeLabel", true),
+                showPaxLoad = json.optBoolean("showPaxLoad", true),
+                weatherIcon = json.optString("weatherIcon", "50"),
+                specialPromo = json.optString("specialPromo", "NONE"),
+            )
+        }.getOrDefault(PidsConfig())
+    }
+
+    fun save(config: PidsConfig) {
+        val json = JSONObject().apply {
+            put("lineCode", config.lineCode)
+            put("stationCode", config.stationCode)
+            put("direction", config.direction)
+            put("language", config.language)
+            put("simulation", config.simulation)
+            put("rotateLanguage", config.rotateLanguage)
+            put("showAds", config.showAds)
+            put("showModeLabel", config.showModeLabel)
+            put("showPaxLoad", config.showPaxLoad)
+            put("weatherIcon", config.weatherIcon)
+            put("specialPromo", config.specialPromo)
+        }
+        prefs.edit().putString(KEY, json.toString()).apply()
+    }
+
+    private companion object {
+        const val KEY = "config"
+    }
+}

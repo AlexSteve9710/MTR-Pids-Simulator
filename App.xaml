@@ -1,0 +1,10 @@
+<Application x:Class="MTR.PIDS.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="PidsNavy" Color="#05294E"/>
+        <SolidColorBrush x:Key="PidsBlue" Color="#CDE8FA"/>
+        <SolidColorBrush x:Key="PidsRed" Color="#FF190C"/>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,179 @@
+<UserControl x:Class="MTR.PIDS.Views.PidsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:MTR.PIDS.Converters"
+             xmlns:local="clr-namespace:MTR.PIDS"
+             xmlns:views="clr-namespace:MTR.PIDS.Views"
+             Background="White">
+    <UserControl.Resources>
+        <conv:HeightScaleConverter x:Key="Scale"/>
+        <conv:HeightThicknessConverter x:Key="Margin"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- Shared row template: four-row board and the single row under an ad. -->
+        <DataTemplate x:Key="TrainRowTemplate">
+            <Grid Background="{Binding RowBrush}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="790*"/>
+                    <ColumnDefinition Width="190*"/>
+                    <ColumnDefinition Width="300*"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="{Binding DestinationDisplay}"
+                           FontFamily="{Binding DataContext.DestinationFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           FontWeight="{Binding DataContext.DestinationFontWeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           FontSize="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Scale}, ConverterParameter=0.118}"
+                           Foreground="#000000"
+                           VerticalAlignment="Center"
+                           Margin="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Margin}, ConverterParameter='0.083,0,0.033,0'}"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <Grid Grid.Column="1"
+                      Width="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Scale}, ConverterParameter=0.1222}"
+                      Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Scale}, ConverterParameter=0.1222}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Ellipse Fill="{Binding DataContext.LineBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                    <Viewbox Margin="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Margin}, ConverterParameter='0.018,0.018,0.018,0.018'}"
+                             Stretch="Uniform" StretchDirection="DownOnly"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding BadgeText}" Foreground="White"
+                                   FontFamily="{x:Static local:PidsFonts.Digits}"
+                                   FontWeight="SemiBold"
+                                   FontSize="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Scale}, ConverterParameter=0.085}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Viewbox>
+                </Grid>
+
+                <Viewbox Grid.Column="2" Stretch="Uniform" StretchDirection="DownOnly"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Margin="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Margin}, ConverterParameter='0,0,0.078,0'}">
+                    <TextBlock Foreground="{Binding ArrivalForeground}"
+                               FontFamily="{x:Static local:PidsFonts.Digits}"
+                               FontWeight="SemiBold"
+                               FontSize="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Scale}, ConverterParameter=0.11}">
+                        <Run Text="{Binding MinutesText, Mode=OneWay}"/>
+                        <Run Text="{Binding UnitText, Mode=OneWay}"
+                             FontFamily="{Binding DataContext.UnitFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             FontWeight="{Binding DataContext.UnitFontWeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                             FontSize="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource Scale}, ConverterParameter=0.0697}"/>
+                    </TextBlock>
+                </Viewbox>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid x:Name="LayoutRoot" Background="White" ClipToBounds="True">
+        <!-- Status bar 15% / content 85% -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="15*"/>
+            <RowDefinition Height="85*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top status bar -->
+        <Grid Grid.Row="0" Background="#002B54">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
+                        Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0.078,0,0.033,0'}">
+                <Grid VerticalAlignment="Center"
+                      Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0,0,0.025,0'}">
+                    <Image Source="{Binding WeatherIcon}"
+                           Height="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.075}"
+                           Stretch="Uniform"
+                           Visibility="{Binding HasWeatherIcon, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="☀" FontFamily="Segoe UI Symbol"
+                               FontSize="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.07}"
+                               Foreground="#FFC83D" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasWeatherIcon}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <TextBlock Text="{Binding TemperatureText}"
+                           FontFamily="{x:Static local:PidsFonts.Digits}"
+                           FontWeight="SemiBold"
+                           FontSize="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.078}"
+                           Foreground="White" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding StatusText}"
+                           FontFamily="{Binding DataContext.DestinationFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           FontWeight="{Binding DataContext.DestinationFontWeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                           FontSize="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.036}"
+                           Foreground="#BFD8EA" VerticalAlignment="Center"
+                           Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0.044,0.011,0,0'}"/>
+            </StackPanel>
+
+            <TextBlock Grid.Column="1" Text="{Binding ClockText}"
+                       FontFamily="{x:Static local:PidsFonts.Digits}"
+                       FontWeight="SemiBold"
+                       FontSize="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.09}"
+                       Foreground="White" VerticalAlignment="Center"
+                       Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0,0,0.078,0'}"/>
+        </Grid>
+
+        <!-- Content: four-row board, or advertisement + next train -->
+        <Grid Grid.Row="1">
+            <ItemsControl ItemsSource="{Binding Trains}" ItemTemplate="{StaticResource TrainRowTemplate}"
+                          Visibility="{Binding ShowFourRows, Converter={StaticResource BoolToVis}}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="4" Columns="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        <Setter Property="VerticalAlignment" Value="Stretch"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+            </ItemsControl>
+
+            <Grid Visibility="{Binding ShowAdPanel, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="3*"/>
+                    <RowDefinition Height="1*"/>
+                </Grid.RowDefinitions>
+
+                <views:PromoView Grid.Row="0"/>
+
+                <ContentControl Grid.Row="1" Content="{Binding NextTrain}"
+                                ContentTemplate="{StaticResource TrainRowTemplate}"/>
+            </Grid>
+
+            <TextBlock Text="{Binding EmptyMessage}"
+                       FontSize="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.0583}"
+                       Foreground="#8A9AA8"
+                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Setter Property="FontFamily" Value="{Binding DestinationFontFamily}"/>
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Trains.Count}" Value="0"/>
+                                    <Condition Binding="{Binding ShowFourRows}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <!-- Full-screen emergency announcement (covers the whole display) -->
+        <Image Grid.RowSpan="2" Panel.ZIndex="20"
+               Source="{Binding EmergencyImage}" Stretch="UniformToFill"
+               Visibility="{Binding IsEmergencyPromo, Converter={StaticResource BoolToVis}}"/>
+    </Grid>
+</UserControl>

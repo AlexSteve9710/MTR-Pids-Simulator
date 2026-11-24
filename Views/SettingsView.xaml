@@ -1,0 +1,84 @@
+<UserControl x:Class="MTR.PIDS.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MTR.PIDS.ViewModels">
+    <Border Background="White" CornerRadius="14" Width="620" MaxHeight="640">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.35" Color="#00121F"/>
+        </Border.Effect>
+        <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="36,32,36,32">
+            <StackPanel>
+                <TextBlock Text="PIDS Settings" FontSize="26" Foreground="#12293F"/>
+                <TextBlock Text="顯示設定 / Display configuration" FontSize="13" Foreground="#526779" Margin="0,4,0,0"/>
+
+                <TextBlock Text="Data mode" FontSize="13" Foreground="#16324A" Margin="0,22,0,6"/>
+                <CheckBox Content="Simulation mode (clear to use the live MTR API)"
+                          IsChecked="{Binding IsSimulationMode}" Margin="0,2,0,0"/>
+                <CheckBox Content="{x:Static vm:PidsViewModel.LanguageRotationLabel}"
+                          IsChecked="{Binding AutoRotateLanguage}" Margin="0,10,0,0"/>
+                <CheckBox Content="Show promotions (ads, passenger load, announcements)"
+                          IsChecked="{Binding ShowAdvertisements}" Margin="0,10,0,0"/>
+                <CheckBox Content="Show 模擬 / LIVE label in the status bar"
+                          IsChecked="{Binding ShowModeLabel}" Margin="0,10,0,0"/>
+                <TextBlock Text="Advertisements are read from the Ads folder next to the executable."
+                           FontSize="11" Foreground="#526779" TextWrapping="Wrap" Margin="22,4,0,0"/>
+                <CheckBox Content="Show passenger-load display (simulated)"
+                          IsChecked="{Binding ShowPassengerLoad}" Margin="0,10,0,0"/>
+
+                <TextBlock Text="Special announcement" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
+                <ComboBox ItemsSource="{Binding PromoOptions}" DisplayMemberPath="DisplayName"
+                          SelectedValuePath="Id" SelectedValue="{Binding SpecialPromo}" Height="34"/>
+                <TextBlock Text="A special announcement replaces the normal ad / passenger-load rotation until set back to Normal rotation."
+                           FontSize="11" Foreground="#526779" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                <TextBlock Text="Line" FontSize="13" Foreground="#16324A" Margin="0,18,0,6"/>
+                <ComboBox ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}"
+                          DisplayMemberPath="DisplayName" Height="34"/>
+
+                <TextBlock Text="Station" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
+                <ComboBox ItemsSource="{Binding Stations}" SelectedItem="{Binding SelectedStation}"
+                          DisplayMemberPath="DisplayName" Height="34"/>
+
+                <TextBlock Text="Direction" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
+                <ComboBox SelectedValue="{Binding SelectedDirection}" SelectedValuePath="Tag" Height="34">
+                    <ComboBoxItem Content="UP" Tag="UP"/>
+                    <ComboBoxItem Content="DOWN" Tag="DOWN"/>
+                </ComboBox>
+
+                <TextBlock Text="Display language" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
+                <ComboBox SelectedValue="{Binding SelectedLanguage}" SelectedValuePath="Tag" Height="34">
+                    <ComboBoxItem Content="繁體中文" Tag="TC"/>
+                    <ComboBoxItem Content="简体中文" Tag="SC"/>
+                    <ComboBoxItem Content="English" Tag="EN"/>
+                </ComboBox>
+
+                <TextBlock Text="Weather icon (simulated)" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
+                <ComboBox ItemsSource="{Binding WeatherIcons}" SelectedItem="{Binding SelectedWeatherIcon}"
+                          Height="40" MaxDropDownHeight="320">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{Binding Preview}" Width="24" Height="26" Stretch="Uniform"/>
+                                <TextBlock Text="{Binding Code}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Text="Simulated weather: 26°C is fixed; choose the icon to display."
+                           FontSize="11" Foreground="#526779" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                <WrapPanel Margin="0,24,0,0">
+                    <Button Content="Apply / Refresh" Command="{Binding ApplyCommand}" Padding="20,9" Margin="0,0,10,10"/>
+                    <Button Content="Full Screen" Click="FullScreen_Click" Padding="20,9" Margin="0,0,10,10"/>
+                    <Button Content="Close" Command="{Binding CloseCommand}" Padding="20,9" Margin="0,0,0,10"/>
+                </WrapPanel>
+
+                <TextBlock Text="{Binding ErrorText}" Foreground="#B42318" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding ApiErrorText}" Foreground="#B42318" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                <TextBlock Text="API data refreshes every 10 seconds; the countdown updates every second."
+                           Foreground="#526779" TextWrapping="Wrap" Margin="0,20,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

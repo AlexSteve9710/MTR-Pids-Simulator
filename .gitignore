@@ -1,0 +1,37 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/*.iml
+android/captures/
+android/.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Release artifacts built locally
+dist/
+
+# Local test media (the app bundles Ads/sample-ad.mp4; this one is only for adb tests)
+/sample-ad.mp4
+
+# Source font library (~480 MB of TTF/OTF). The weights the build needs are committed
+# under Resources/Fonts (desktop) and android/app/src/main/res/font (Android).
+/Fonts/
+
+# OS noise
+Thumbs.db
+.DS_Store
