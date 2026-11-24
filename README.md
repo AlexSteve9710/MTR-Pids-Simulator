@@ -26,6 +26,27 @@ dotnet build -c Release
 dotnet run
 ```
 
+## Release
+
+Two independent builds live in this repository: the desktop app at the root and the
+Android port in `android/` (see `android/README.md`).
+
+```bash
+# Windows — self-contained, no .NET install needed on the target PC
+dotnet publish MTR.PIDS.csproj -c Release -r win-x64 --self-contained true -o dist/win-x64
+
+# Android — signed release APK (debug key, see android/README.md)
+cd android && ./gradlew assembleRelease
+```
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds both and
+publishes the Windows zip and the APK with checksums as a GitHub Release:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ## Using the display
 
 - The application opens straight into the PIDS display and restores the last settings
