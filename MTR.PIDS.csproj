@@ -8,6 +8,9 @@
     <RootNamespace>MTR.PIDS</RootNamespace>
     <AssemblyName>MTR.PIDS</AssemblyName>
     <ApplicationIcon>Resources\mtr-logo.ico</ApplicationIcon>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <!-- The Android port is a separate Gradle project; keep it out of the WPF build. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);android/**</DefaultItemExcludes>
   </PropertyGroup>
