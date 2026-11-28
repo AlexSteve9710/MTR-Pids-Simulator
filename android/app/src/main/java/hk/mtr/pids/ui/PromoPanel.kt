@@ -1,5 +1,6 @@
 package hk.mtr.pids.ui
 
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.widget.VideoView
 import androidx.compose.foundation.Image
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,8 +25,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
@@ -93,28 +97,71 @@ private fun AdVideo(path: String, inAssets: Boolean, viewModel: PidsViewModel) {
 
     if (file == null) return
 
-    AndroidView(
-        modifier = Modifier.fillMaxSize(),
-        factory = { ctx ->
-            VideoView(ctx).apply {
-                // setVideoPath() is routed through the content resolver on recent
-                // APIs and fails for a cache file; an explicit file:// URI works.
-                setVideoURI(Uri.fromFile(file))
-                // VideoView only prepares on its own — playback needs an explicit
-                // start() once the surface is ready, otherwise nothing is drawn.
-                setOnPreparedListener { player ->
-                    player.isLooping = false
-                    start()
+    val aspect = remember(file) { videoAspect(file) }
+
+    // Fitted at the video's own aspect ratio, then scaled up around the centre with the
+    // overflow clipped, so the advert reads larger while the train row below stays put.
+    Box(
+        modifier = Modifier.fillMaxSize().clipToBounds(),
+        contentAlignment = Alignment.Center,
+    ) {
+        AndroidView(
+            modifier = Modifier
+                .aspectRatio(aspect)
+                .graphicsLayer {
+                    scaleX = VIDEO_ZOOM
+                    scaleY = VIDEO_ZOOM
+                },
+            factory = { ctx ->
+                VideoView(ctx).apply {
+                    // setVideoPath() is routed through the content resolver on recent
+                    // APIs and fails for a cache file; an explicit file:// URI works.
+                    setVideoURI(Uri.fromFile(file))
+                    // VideoView only prepares on its own — playback needs an explicit
+                    // start() once the surface is ready, otherwise nothing is drawn.
+                    setOnPreparedListener { player ->
+                        player.isLooping = false
+                        start()
+                    }
+                    setOnCompletionListener { viewModel.onVideoFinished() }
+                    setOnErrorListener { _, _, _ ->
+                        viewModel.onVideoFinished()
+                        true
+                    }
+                    player.value = this
                 }
-                setOnCompletionListener { viewModel.onVideoFinished() }
-                setOnErrorListener { _, _, _ ->
-                    viewModel.onVideoFinished()
-                    true
-                }
-                player.value = this
+            },
+        )
+    }
+}
+
+/** Slight enlargement over the fitted size, as on the desktop build. */
+private const val VIDEO_ZOOM = 1.25f
+
+/** Natural aspect ratio of the video file, falling back to 16:9. */
+private fun videoAspect(file: File?): Float {
+    if (file == null) return 16f / 9f
+
+    return runCatching {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(file.absolutePath)
+            val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                ?.toIntOrNull() ?: 0
+            val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                ?.toIntOrNull() ?: 0
+            val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+                ?.toIntOrNull() ?: 0
+
+            when {
+                width <= 0 || height <= 0 -> 16f / 9f
+                rotation == 90 || rotation == 270 -> height.toFloat() / width
+                else -> width.toFloat() / height
             }
-        },
-    )
+        } finally {
+            retriever.release()
+        }
+    }.getOrDefault(16f / 9f)
 }
 
 private const val VIDEO_PROGRESS_CHECKS = 6

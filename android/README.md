@@ -62,7 +62,7 @@ android/
 | 返回键 | — | 关闭设置面板回到看板，不会退出应用 |
 | 字体 | 从文件 URI 加载，需要猜字族名 | `res/font` 直接引用，不再有字族名问题 |
 | 设置入口 | 右上齿轮 / F2 | 左上齿轮触摸，或设置面板 |
-| 视频广告 | `MediaElement` | `VideoView`（播放结束/失败回调推进轮播） |
+| 视频广告 | `MediaElement` | `VideoView`：按视频原始比例适配后放大 25%（超出部分裁切），列车行保留；播放结束/失败回调推进轮播 |
 | 配置存储 | `%LOCALAPPDATA%\MTR.PIDS\settings.json` | `SharedPreferences("mtr.pids")` |
 | 素材更新 | 直接替换输出目录文件 | 优先读设备目录（可 `adb push`）；目录为空时回落到打包的 assets |
 | 天气 | 香港天文台 API（默认开） | 同样走 HKO `rhrread`，图标取自 `assets/Weather_icon/{code}.png` |
