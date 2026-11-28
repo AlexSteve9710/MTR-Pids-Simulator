@@ -1,6 +1,7 @@
 package hk.mtr.pids.data
 
 import android.content.Context
+import android.net.Uri
 import java.io.File
 
 data class AdItem(
@@ -55,6 +56,62 @@ class AdRepository(private val context: Context) {
         }
     }
 
+    /**
+     * Copies media picked from the system photo picker into [runtimeFolder], replacing
+     * the previous selection. Copies (rather than keeping content:// URIs) so the
+     * selection survives a reboot without holding read grants. Returns how many of
+     * the (max [MAX_PICKED]) items were imported.
+     */
+    fun replacePicked(uris: List<Uri>): Int {
+        val folder = runtimeFolder.apply { mkdirs() }
+
+        folder.listFiles()
+            ?.filter { it.name.startsWith(PICK_PREFIX) }
+            ?.forEach { it.delete() }
+
+        var copied = 0
+        uris.take(MAX_PICKED).forEachIndexed { index, uri ->
+            val extension = extensionFor(context.contentResolver.getType(uri).orEmpty())
+                ?: return@forEachIndexed
+
+            val target = File(folder, "$PICK_PREFIX${(index + 1).toString().padStart(2, '0')}.$extension")
+            val ok = try {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                } != null
+            } catch (failure: Exception) {
+                false
+            }
+            if (ok) copied++
+        }
+
+        return copied
+    }
+
+    /** Deletes the imported picks; the rotation falls back to whatever else is there. */
+    fun clearPicked(): Int {
+        val picks = runtimeFolder.listFiles()
+            ?.filter { it.name.startsWith(PICK_PREFIX) }
+            ?: return 0
+
+        var removed = 0
+        picks.forEach { if (it.delete()) removed++ }
+        return removed
+    }
+
+    private fun extensionFor(mime: String): String? = when (mime.lowercase()) {
+        "image/jpeg" -> "jpg"
+        "image/png" -> "png"
+        "image/webp" -> "webp"
+        "image/bmp" -> "bmp"
+        "video/mp4" -> "mp4"
+        "video/quicktime" -> "mov"
+        "video/x-matroska" -> "mkv"
+        "video/webm" -> "webm"
+        "video/3gpp" -> "3gp"
+        else -> null
+    }
+
     private fun readFolder(folder: File): List<AdItem> {
         val files = folder.listFiles()?.filter { it.isFile } ?: return emptyList()
         return order(files.map { AdItem(it.name, it.absolutePath, isVideo(it.name), inAssets = false) })
@@ -84,7 +141,9 @@ class AdRepository(private val context: Context) {
 
     private companion object {
         const val FOLDER = "ads"
-        val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "bmp")
-        val VIDEO_EXTENSIONS = setOf("mp4", "wmv", "avi")
+        const val PICK_PREFIX = "pick-"
+        const val MAX_PICKED = 10
+        val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "bmp")
+        val VIDEO_EXTENSIONS = setOf("mp4", "mov", "m4v", "3gp", "webm", "mkv", "wmv", "avi")
     }
 }

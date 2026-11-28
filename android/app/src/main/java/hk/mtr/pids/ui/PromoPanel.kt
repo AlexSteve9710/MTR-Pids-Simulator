@@ -24,10 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -136,18 +139,62 @@ private fun PaxLoadPanel(cars: List<PaxCar>, variant: String) {
             fontSize = 42.sp,
             color = PidsColors.promoText,
         )
-        Row(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .padding(start = 40.dp, end = 40.dp, top = 10.dp, bottom = 10.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.Bottom,
         ) {
-            cars.forEach { car -> PaxCarItem(car, variant) }
+            // Eight cars at their natural size are wider than the panel, so the row
+            // is scaled down as one unit (the desktop build's Viewbox). Without this
+            // the first and last car are clipped at the panel edges.
+            ScaledToFit {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    cars.forEach { car -> PaxCarItem(car, variant) }
+                }
+            }
         }
     }
 }
+
+/** Down-only fit: lays the content out at its natural size and scales it to the box. */
+@Composable
+private fun ScaledToFit(content: @Composable () -> Unit) {
+    SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
+        val placeable = subcompose(FIT_CONTENT_KEY, content).first().measure(Constraints())
+
+        val width = placeable.width
+        val height = placeable.height
+        val scale = if (width == 0 || height == 0) {
+            1f
+        } else {
+            minOf(
+                constraints.maxWidth.toFloat() / width,
+                constraints.maxHeight.toFloat() / height,
+                1f,
+            )
+        }
+
+        val scaledWidth = (width * scale).toInt()
+        val scaledHeight = (height * scale).toInt()
+
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable.placeWithLayer(
+                x = (constraints.maxWidth - scaledWidth) / 2,
+                y = (constraints.maxHeight - scaledHeight) / 2,
+            ) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            }
+        }
+    }
+}
+
+private const val FIT_CONTENT_KEY = "fit"
 
 @Composable
 private fun PaxCarItem(car: PaxCar, variant: String) {

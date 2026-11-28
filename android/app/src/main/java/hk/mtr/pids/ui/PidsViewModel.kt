@@ -1,6 +1,7 @@
 package hk.mtr.pids.ui
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import hk.mtr.pids.data.AdItem
@@ -15,6 +16,7 @@ import hk.mtr.pids.data.StationInfo
 import hk.mtr.pids.data.TrainInfo
 import hk.mtr.pids.data.TrainRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -65,6 +68,7 @@ data class PidsUi(
     val emptyMessage: String = "",
     val lines: List<LineInfo> = emptyList(),
     val settingsOpen: Boolean = false,
+    val adsMessage: String = "",
 ) {
     val isEnglish: Boolean get() = language == "EN"
 }
@@ -87,6 +91,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     private var statusCode: String = "INITIALIZING"
     private var errorText: String = ""
     private var settingsOpen: Boolean = false
+    private var adsMessage: String = ""
 
     private var promoEntries: List<PromoEntry> = emptyList()
     private var promoIndex: Int = 0
@@ -130,6 +135,39 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Called by the video player when playback ends or fails. */
     fun onVideoFinished() = advancePromotion()
+
+    /**
+     * Copies up to 10 media items chosen in the system photo picker into the runtime
+     * ad folder, replacing the previous selection, and restarts the rotation.
+     */
+    fun importAds(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+
+        viewModelScope.launch {
+            val copied = withContext(Dispatchers.IO) { ads.replacePicked(uris) }
+            adsMessage = if (copied == 0) {
+                "No supported image or video was imported."
+            } else {
+                "Imported $copied advert(s); the rotation now uses them."
+            }
+            rebuildPromotions()
+            publish()
+        }
+    }
+
+    /** Removes gallery imports so the rotation returns to the bundled adverts. */
+    fun clearImportedAds() {
+        viewModelScope.launch {
+            val removed = withContext(Dispatchers.IO) { ads.clearPicked() }
+            adsMessage = if (removed == 0) {
+                "There are no imported adverts to clear."
+            } else {
+                "Removed $removed imported advert(s)."
+            }
+            rebuildPromotions()
+            publish()
+        }
+    }
 
     fun stationsOf(lineCode: String): List<StationInfo> = catalog.line(lineCode)?.stations ?: emptyList()
 
@@ -361,6 +399,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
             },
             lines = catalog.allLines,
             settingsOpen = settingsOpen,
+            adsMessage = adsMessage,
         )
     }
 
