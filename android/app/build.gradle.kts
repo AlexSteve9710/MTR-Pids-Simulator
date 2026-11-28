@@ -12,8 +12,9 @@ android {
         applicationId = "hk.mtr.pids"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        // Keep in step with the release tag: major*10000 + minor*100 + patch.
+        versionCode = 304
+        versionName = "0.3.4"
     }
 
     signingConfigs {
