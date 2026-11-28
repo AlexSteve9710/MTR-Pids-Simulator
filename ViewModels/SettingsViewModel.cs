@@ -18,6 +18,7 @@ public sealed class SettingsViewModel : ObservableObject
     private bool _showPassengerLoad = true;
     private string _specialPromo = "NONE";
     private bool _showModeLabel = true;
+    private bool _useLiveWeather = true;
     private string _selectedDirection = "UP";
     private string _selectedLanguage = "TC";
     private LineInfo? _selectedLine;
@@ -25,6 +26,7 @@ public sealed class SettingsViewModel : ObservableObject
     private WeatherIconOption? _selectedWeatherIcon;
     private string _errorText = "";
     private string _apiErrorText = "";
+    private string _weatherWarningText = "";
 
     public SettingsViewModel(StationCatalogService catalog, Func<PidsConfig, Task> applyAsync)
     {
@@ -56,10 +58,12 @@ public sealed class SettingsViewModel : ObservableObject
     public bool ShowPassengerLoad { get => _showPassengerLoad; set => Set(ref _showPassengerLoad, value); }
     public string SpecialPromo { get => _specialPromo; set => Set(ref _specialPromo, value); }
     public bool ShowModeLabel { get => _showModeLabel; set => Set(ref _showModeLabel, value); }
+    public bool UseLiveWeather { get => _useLiveWeather; set => Set(ref _useLiveWeather, value); }
     public string SelectedDirection { get => _selectedDirection; set => Set(ref _selectedDirection, value); }
     public string SelectedLanguage { get => _selectedLanguage; set => Set(ref _selectedLanguage, value); }
     public string ErrorText { get => _errorText; set => Set(ref _errorText, value); }
     public string ApiErrorText { get => _apiErrorText; set => Set(ref _apiErrorText, value); }
+    public string WeatherWarningText { get => _weatherWarningText; set => Set(ref _weatherWarningText, value); }
 
     public LineInfo? SelectedLine
     {
@@ -84,6 +88,7 @@ public sealed class SettingsViewModel : ObservableObject
         ShowPassengerLoad = config.ShowPassengerLoad;
         SpecialPromo = PromoOptions.Any(o => o.Id == config.SpecialPromo) ? config.SpecialPromo : "NONE";
         ShowModeLabel = config.ShowModeLabel;
+        UseLiveWeather = config.UseLiveWeather;
         SelectedDirection = config.Direction is "UP" or "DOWN" ? config.Direction : "UP";
         SelectedLanguage = config.Language is "TC" or "EN" or "SC" ? config.Language : "TC";
         SelectedLine = Lines.FirstOrDefault(l => l.Code == config.LineCode) ?? Lines.FirstOrDefault();
@@ -113,6 +118,7 @@ public sealed class SettingsViewModel : ObservableObject
             ShowPassengerLoad = ShowPassengerLoad,
             SpecialPromo = SpecialPromo,
             ShowModeLabel = ShowModeLabel,
+            UseLiveWeather = UseLiveWeather,
             WeatherIconCode = SelectedWeatherIcon?.Code ?? WeatherService.DefaultIconCode
         };
     }

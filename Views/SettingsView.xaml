@@ -52,7 +52,12 @@
                     <ComboBoxItem Content="English" Tag="EN"/>
                 </ComboBox>
 
-                <TextBlock Text="Weather icon (simulated)" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
+                <CheckBox Content="Use live weather from the Hong Kong Observatory"
+                          IsChecked="{Binding UseLiveWeather}" Margin="0,16,0,0"/>
+                <TextBlock Text="Temperature and icon come from the HKO real-time report; when offline the simulated reading below is used."
+                           FontSize="11" Foreground="#526779" TextWrapping="Wrap" Margin="22,4,0,0"/>
+
+                <TextBlock Text="Fallback weather icon (live weather off or offline)" FontSize="13" Foreground="#16324A" Margin="0,16,0,6"/>
                 <ComboBox ItemsSource="{Binding WeatherIcons}" SelectedItem="{Binding SelectedWeatherIcon}"
                           Height="40" MaxDropDownHeight="320">
                     <ComboBox.ItemTemplate>
@@ -64,8 +69,7 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock Text="Simulated weather: 26°C is fixed; choose the icon to display."
-                           FontSize="11" Foreground="#526779" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                <TextBlock Text="{Binding WeatherWarningText}" Foreground="#B54708" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/>
 
                 <WrapPanel Margin="0,24,0,0">
                     <Button Content="Apply / Refresh" Command="{Binding ApplyCommand}" Padding="20,9" Margin="0,0,10,10"/>

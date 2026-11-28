@@ -56,6 +56,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(10) };
     private readonly DispatcherTimer _languageTimer = new() { Interval = LanguageRotationInterval };
     private readonly DispatcherTimer _adTimer = new();
+    private readonly DispatcherTimer _weatherTimer = new() { Interval = TimeSpan.FromMinutes(10) };
 
     private PidsConfig _config = new();
     private string _displayLanguage = "TC";
@@ -83,6 +84,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     private string _statusText = "";
     private string _errorText = "";
     private string _temperatureText = "26°C";
+    private string _weatherWarningText = "";
     private Brush _lineBrush = Brushes.Red;
     private bool _hasAds;
     private ImageSource? _currentAdImage;
@@ -97,6 +99,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
         _refreshTimer.Tick += async (_, _) => await RefreshAsync();
         _languageTimer.Tick += (_, _) => ToggleLanguage();
         _adTimer.Tick += (_, _) => AdvanceAdvertisement();
+        _weatherTimer.Tick += async (_, _) => await LoadWeatherAsync();
         UpdateStatusText();
     }
 
@@ -108,6 +111,9 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     public string StatusText { get => _statusText; private set => Set(ref _statusText, value); }
     public string ErrorText { get => _errorText; private set => Set(ref _errorText, value); }
     public string TemperatureText { get => _temperatureText; private set => Set(ref _temperatureText, value); }
+
+    /// <summary>Active HKO warnings (empty when none, or when live weather is off).</summary>
+    public string WeatherWarningText { get => _weatherWarningText; private set => Set(ref _weatherWarningText, value); }
     public Brush LineBrush { get => _lineBrush; private set => Set(ref _lineBrush, value); }
 
     public ImageSource? WeatherIcon
@@ -195,13 +201,14 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     {
         _config = config;
         _displayLanguage = config.Language;
-        LoadWeather();
+        await LoadWeatherAsync();
         UpdateLineVisuals();
         ReloadPromotions();
         RestartLanguageTimer();
 
         _clockTimer.Start();
         _refreshTimer.Start();
+        _weatherTimer.Start();
         Tick();
         await RefreshAsync();
     }
@@ -210,7 +217,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     {
         _config = config;
         _displayLanguage = config.Language;
-        LoadWeather();
+        await LoadWeatherAsync();
         _trains.ResetSimulation();
         UpdateLineVisuals();
         RestartLanguageTimer();
@@ -595,9 +602,43 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void LoadWeather()
+    /// <summary>
+    /// Live reading from the Hong Kong Observatory (temperature + icon code), falling
+    /// back to the simulated 26 °C and the chosen icon when offline or switched off.
+    /// </summary>
+    private async Task LoadWeatherAsync()
     {
+        if (_config.UseLiveWeather)
+        {
+            WeatherSnapshot? snapshot = null;
+            try
+            {
+                snapshot = await _weather.FetchHongKongAsync(_config.Language);
+            }
+            catch (Exception)
+            {
+                // Offline or the API changed shape: keep what is on screen.
+            }
+
+            if (snapshot is not null)
+            {
+                TemperatureText = $"{snapshot.TemperatureCelsius}°C";
+                WeatherWarningText = string.Join(" · ", snapshot.Warnings);
+
+                var iconCode = snapshot.IconCodes.FirstOrDefault();
+                WeatherIcon = (iconCode > 0 ? _weather.LoadIcon(iconCode.ToString()) : null)
+                    ?? _weather.LoadIcon(_config.WeatherIconCode);
+                return;
+            }
+
+            // A failed refresh keeps the last live reading; only a cold start falls
+            // through to the simulated one below.
+            if (_weatherIcon is not null) return;
+        }
+
         TemperatureText = $"{WeatherService.SimulatedTemperatureCelsius}°C";
+        WeatherWarningText = "";
+
         var code = string.IsNullOrWhiteSpace(_config.WeatherIconCode)
             ? WeatherService.DefaultIconCode
             : _config.WeatherIconCode;
@@ -636,6 +677,8 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
         _refreshTimer.Stop();
         _languageTimer.Stop();
         _adTimer.Stop();
+        _weatherTimer.Stop();
+        _weather.Dispose();
         _refreshCts?.Cancel();
         _refreshCts?.Dispose();
         _refreshCts = null;
