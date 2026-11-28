@@ -316,7 +316,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     {
         var sc = ChineseVariant == "SC";
 
-        PaxHeaderZh = sc ? "你可前往有较多空间的车厢" : "你可前往有較多空間的車廂";
+        PaxHeaderZh = sc ? "您可前往有较多空间的车厢" : "您可前往有較多空間的車廂";
         WelcomeTitleZh = sc ? "欢迎乘搭港铁" : "歡迎乘搭港鐵";
         HuhLineName = sc ? "屯马线" : "屯馬綫";
         HuhInstruction = sc ? "请听从指示" : "請跟從指示";

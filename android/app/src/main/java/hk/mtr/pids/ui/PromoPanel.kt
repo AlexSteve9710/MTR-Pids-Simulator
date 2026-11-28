@@ -139,7 +139,7 @@ private fun AdVideo(path: String, inAssets: Boolean, viewModel: PidsViewModel) {
 private const val VIDEO_ZOOM = 1.25f
 
 /** Car artwork height in design units; every car is drawn at this height. */
-private const val CAR_HEIGHT = 150f
+private const val CAR_HEIGHT = 100f
 
 /** Natural aspect ratio of the video file, falling back to 16:9. */
 private fun videoAspect(file: File?): Float {
@@ -178,15 +178,15 @@ private fun PaxLoadPanel(cars: List<PaxCar>, variant: String) {
         Text(
             text = paxHeader(variant),
             fontFamily = PidsFonts.text(variant),
-            fontSize = 60.sp,
+            fontSize = 96.sp,
             color = PidsColors.promoText,
         )
         Text(
-            text = "Please move to Cars with more space",
-            modifier = Modifier.padding(top = 6.dp),
+            text = "Please go to Cars with spacious space",
+            modifier = Modifier.padding(top = 4.dp),
             fontFamily = PidsFonts.latin,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 42.sp,
+            fontSize = 56.sp,
             color = PidsColors.promoText,
         )
         Box(
@@ -251,7 +251,7 @@ private fun PaxCarItem(car: PaxCar, variant: String) {
     val head = car.number == 1
     val image = rememberAssetImage("promo/Pax${car.level}${if (head) "H" else ""}.png")
 
-    Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (image != null) {
             // Height must be pinned explicitly: with an unbounded width Compose sizes an
             // Image from the bitmap's intrinsic width and derives the height from the
@@ -264,7 +264,7 @@ private fun PaxCarItem(car: PaxCar, variant: String) {
                 contentScale = ContentScale.Fit,
             )
         }
-        Box(Modifier.height(62.dp).padding(top = 6.dp), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.height(80.dp).padding(top = 4.dp), contentAlignment = Alignment.TopCenter) {
             if (car.firstClass) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("頭等", fontFamily = PidsFonts.text(variant), fontSize = 28.sp, color = PidsColors.promoText)
@@ -281,7 +281,7 @@ private fun PaxCarItem(car: PaxCar, variant: String) {
                     text = car.number.toString(),
                     fontFamily = PidsFonts.latin,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 44.sp,
+                    fontSize = 64.sp,
                     color = PidsColors.promoText,
                 )
             }
@@ -403,4 +403,4 @@ private fun HuhTmlPanel(variant: String) {
 }
 
 private fun paxHeader(variant: String): String =
-    if (variant == "SC") "你可前往有较多空间的车厢" else "你可前往有較多空間的車廂"
+    if (variant == "SC") "您可前往有较多空间的车厢" else "您可前往有較多空間的車廂"
