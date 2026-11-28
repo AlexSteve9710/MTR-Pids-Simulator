@@ -8,6 +8,8 @@
     <RootNamespace>MTR.PIDS</RootNamespace>
     <AssemblyName>MTR.PIDS</AssemblyName>
     <Version>0.3.6</Version>
+    <DebugType>None</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <ApplicationIcon>Resources\mtr-logo.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
