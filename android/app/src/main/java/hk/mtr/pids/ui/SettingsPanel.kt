@@ -170,11 +170,30 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 options = listOf("繁體中文" to "TC", "简体中文" to "SC", "English" to "EN"),
             ) { draft = draft.copy(language = it) }
 
+            Toggle("Use live weather from the Hong Kong Observatory", draft.useLiveWeather) {
+                draft = draft.copy(useLiveWeather = it)
+            }
+            Text(
+                "Temperature and icon come from the HKO real-time report; offline, the fallback icon below is used.",
+                modifier = Modifier.padding(start = 54.dp, top = 2.dp),
+                fontSize = 15.sp,
+                color = Color(0xFF526779),
+            )
+
             Picker(
-                label = "Weather icon (simulated)",
+                label = "Fallback weather icon (live weather off or offline)",
                 current = draft.weatherIcon,
                 options = weatherIcons.map { it to it },
             ) { draft = draft.copy(weatherIcon = it) }
+
+            if (ui.weatherWarning.isNotBlank()) {
+                Text(
+                    ui.weatherWarning,
+                    modifier = Modifier.padding(start = 54.dp, top = 4.dp),
+                    fontSize = 15.sp,
+                    color = Color(0xFFB54708),
+                )
+            }
 
             Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(

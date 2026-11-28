@@ -127,7 +127,7 @@ private fun StatusBar(ui: PidsUi) {
             .padding(start = 56.dp, end = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val weather = rememberAssetImage("Weather_icon/${ui.config.weatherIcon}.png")
+        val weather = rememberAssetImage("Weather_icon/${ui.weatherIconCode}.png")
         if (weather != null) {
             Image(
                 bitmap = weather,

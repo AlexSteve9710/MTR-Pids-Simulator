@@ -57,6 +57,7 @@ data class PidsConfig(
     val showModeLabel: Boolean = true,
     val showPaxLoad: Boolean = true,
     val weatherIcon: String = "50",
+    val useLiveWeather: Boolean = true,
     val specialPromo: String = "NONE",
 ) {
     val isNormalPromotion: Boolean get() = specialPromo.isBlank() || specialPromo.equals("NONE", true)
