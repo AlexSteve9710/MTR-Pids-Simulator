@@ -64,7 +64,7 @@ android/
 | 设置入口 | 右上齿轮 / F2 | 左上齿轮触摸，或设置面板 |
 | 视频广告 | `MediaElement` | `VideoView`：按视频原始比例适配后放大 25%（超出部分裁切），列车行保留；播放结束/失败回调推进轮播 |
 | 配置存储 | `%LOCALAPPDATA%\MTR.PIDS\settings.json` | `SharedPreferences("mtr.pids")` |
-| 素材更新 | 直接替换输出目录文件 | 优先读设备目录（可 `adb push`）；目录为空时回落到打包的 assets |
+| 素材更新 | 直接替换输出目录文件 | 设备目录与内置素材**合并轮播**（可 `adb push`，同名覆盖内置） |
 | 天气 | 香港天文台 API（默认开） | 同样走 HKO `rhrread`，图标取自 `assets/Weather_icon/{code}.png` |
 
 ## 构建（本机已实测通过）
@@ -135,7 +135,7 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 /sdcard/Android/data/hk.mtr.pids/files/ads/
 ```
 
-- 该目录有受支持文件时**优先使用**；为空或不存在时回落到 APK 内置的 `assets/ads`。
+- 目录内的素材与 APK 内置的 `assets/ads` **合并轮播**（运行时文件在前、同名覆盖内置）；目录为空时只用内置素材。
 - 支持 `.jpg .jpeg .png .bmp` 与 `.mp4 .wmv .avi`；先播全部视频、再做图片轮播，各自按文件名排序。
 - 换完素材在设置面板点 **Apply / Refresh** 就会重新扫描（不必重启应用）；设置面板会显示当前生效的目录与文件数。
 - 视频直接从该目录播放；只有内置 assets 里的视频才会先拷到 `cacheDir`。

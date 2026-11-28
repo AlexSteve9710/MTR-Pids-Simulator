@@ -198,7 +198,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     /** Shown in the settings panel so the ad source in use is obvious on the device. */
     fun adsSummary(): String {
         val source = ads.resolve()
-        val where = source.folder?.absolutePath ?: "assets/ads（內置）"
+        val where = source.folder?.let { "$it + 內置素材" } ?: "assets/ads（內置）"
         return "廣告來源：$where（${source.items.size} 個檔案）"
     }
 

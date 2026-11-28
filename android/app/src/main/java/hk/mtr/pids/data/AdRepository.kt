@@ -31,12 +31,25 @@ class AdRepository(private val context: Context) {
 
     fun load(): List<AdItem> = resolve().items
 
+    /**
+     * Runtime media supplements the bundled set instead of replacing it: a folder with a
+     * single video still rotates through the bundled images afterwards, and files with
+     * the same name override the bundled one.
+     */
     fun resolve(): Source {
         val folder = runtimeFolder
         val runtime = readFolder(folder)
-        if (runtime.isNotEmpty()) return Source(folder, fromAssets = false, items = runtime)
+        val bundled = readAssets()
 
-        return Source(folder = null, fromAssets = true, items = readAssets())
+        val merged = runtime + bundled.filterNot { asset ->
+            runtime.any { it.name.equals(asset.name, ignoreCase = true) }
+        }
+
+        return Source(
+            folder = if (runtime.isEmpty()) null else folder,
+            fromAssets = runtime.isEmpty(),
+            items = order(merged),
+        )
     }
 
     /** Videos play from disk; bundled ones are copied out of the APK first. */
