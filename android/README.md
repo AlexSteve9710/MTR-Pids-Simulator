@@ -64,6 +64,7 @@ android/
 | 视频广告 | `MediaElement` | `VideoView`（播放结束/失败回调推进轮播） |
 | 配置存储 | `%LOCALAPPDATA%\MTR.PIDS\settings.json` | `SharedPreferences("mtr.pids")` |
 | 素材更新 | 直接替换输出目录文件 | 优先读设备目录（可 `adb push`）；目录为空时回落到打包的 assets |
+| 天气 | 香港天文台 API（默认开） | 同样走 HKO `rhrread`，图标取自 `assets/Weather_icon/{code}.png` |
 
 ## 构建（本机已实测通过）
 
@@ -96,6 +97,19 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 - 设置面板：全部复选框、特别广播/线路/车站三个下拉框，`stations.json` 解析与线路→车站联动
 - 运行时广告目录的优先级（推入 `pick-*` 文件后看板改用它们）
 - 系统 Photo Picker 可正常唤起；车厢行缩放修复后 8 节车厢完整居中
+- 实时天气：HKO `rhrread` 取到 24°C / 图标 50 / 1 条警告，看板状态栏同步显示
+
+## 天气
+
+与桌面版一致，默认从香港天文台开放数据取实时读数（`data.weather.gov.hk` 的 `rhrread`）：
+
+- 温度取「香港天文台」站点，其余地区站点作兜底；
+- 图标用 API 返回的 `icon` 代码（如 `50`）直接对应 `assets/Weather_icon/50.png`；
+- 现行警告（如火灾危险警告）显示在设置面板；
+- 每 10 分钟刷新一次，请求语言跟随显示语言（`tc` / `sc` / `en`）。
+
+设置面板的 **Use live weather from the Hong Kong Observatory** 默认开启；关闭或启动时离线则回落
+到模拟 26°C + **Fallback weather icon** 里选定的图标；运行中刷新失败会保留上一次成功的读数。
 
 ## 测试中发现并修掉的问题
 

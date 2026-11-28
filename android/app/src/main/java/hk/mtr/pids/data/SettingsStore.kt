@@ -23,6 +23,7 @@ class SettingsStore(context: Context) {
                 showModeLabel = json.optBoolean("showModeLabel", true),
                 showPaxLoad = json.optBoolean("showPaxLoad", true),
                 weatherIcon = json.optString("weatherIcon", "50"),
+                useLiveWeather = json.optBoolean("useLiveWeather", true),
                 specialPromo = json.optString("specialPromo", "NONE"),
             )
         }.getOrDefault(PidsConfig())
@@ -40,6 +41,7 @@ class SettingsStore(context: Context) {
             put("showModeLabel", config.showModeLabel)
             put("showPaxLoad", config.showPaxLoad)
             put("weatherIcon", config.weatherIcon)
+            put("useLiveWeather", config.useLiveWeather)
             put("specialPromo", config.specialPromo)
         }
         prefs.edit().putString(KEY, json.toString()).apply()

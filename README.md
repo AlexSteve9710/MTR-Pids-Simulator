@@ -206,8 +206,7 @@ MTR.PIDS/
 ## Current scope
 
 Phase 1 foundation plus the first parts of the Phase 2 visual/advertising work.
-Weather is live from the Hong Kong Observatory on the desktop build; the Android port
-still shows the simulated reading.
+Weather is live from the Hong Kong Observatory on both the desktop and Android builds.
 
 ## Licence
 

@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import hk.mtr.pids.data.AdItem
 import hk.mtr.pids.data.AdRepository
+import hk.mtr.pids.data.HkoWeatherClient
 import hk.mtr.pids.data.LineInfo
 import hk.mtr.pids.data.PaxCar
 import hk.mtr.pids.data.PidsConfig
@@ -62,6 +63,9 @@ data class PidsUi(
     val status: String = "",
     val error: String = "",
     val temperature: String = "26°C",
+    /** HKO icon code currently displayed — live reading, or the fallback chosen in settings. */
+    val weatherIconCode: String = "50",
+    val weatherWarning: String = "",
     val lineColorHex: String = "#E2231A",
     val showAdPanel: Boolean = false,
     val promo: PromoView = PromoView.None,
@@ -93,6 +97,12 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     private var settingsOpen: Boolean = false
     private var adsMessage: String = ""
 
+    private val weatherClient = HkoWeatherClient()
+    private var temperatureText: String = "$SIMULATED_TEMPERATURE°C"
+    private var weatherIconCode: String = config.weatherIcon.ifBlank { DEFAULT_WEATHER_ICON }
+    private var weatherWarning: String = ""
+    private var hasLiveReading: Boolean = false
+
     private var promoEntries: List<PromoEntry> = emptyList()
     private var promoIndex: Int = 0
     private var promo: PromoView = PromoView.None
@@ -118,9 +128,11 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         displayLanguage = newConfig.language
         settings.save(newConfig)
         repository.resetSimulation()
+        hasLiveReading = false
         rebuildPromotions()
         publish()
         viewModelScope.launch { refresh() }
+        viewModelScope.launch { loadWeather() }
     }
 
     fun openSettings() {
@@ -213,6 +225,43 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+
+        viewModelScope.launch {
+            while (isActive) {
+                loadWeather()
+                delay(WEATHER_INTERVAL_MS)
+            }
+        }
+    }
+
+    /**
+     * Live reading from the Hong Kong Observatory (temperature + icon code), falling
+     * back to the simulated 26 °C and the icon chosen in settings when offline or
+     * switched off. A failed refresh keeps the last live reading on screen.
+     */
+    private suspend fun loadWeather() {
+        if (config.useLiveWeather) {
+            val reading = runCatching { weatherClient.current(config.language) }.getOrNull()
+            if (reading != null) {
+                temperatureText = "${reading.temperatureCelsius}°C"
+                weatherWarning = reading.warnings.joinToString(" · ")
+                weatherIconCode = reading.iconCodes.firstOrNull()?.toString() ?: config.weatherIcon
+                hasLiveReading = true
+                android.util.Log.d(
+                    "MTRPIDS",
+                    "weather live: ${temperatureText} icon=$weatherIconCode warnings=${reading.warnings.size}",
+                )
+                publish()
+                return
+            }
+
+            if (hasLiveReading) return
+        }
+
+        temperatureText = "$SIMULATED_TEMPERATURE°C"
+        weatherWarning = ""
+        weatherIconCode = config.weatherIcon.ifBlank { DEFAULT_WEATHER_ICON }
+        publish()
     }
 
     private suspend fun refresh() {
@@ -388,7 +437,9 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
             clock = clockFormat.format(Date(now)),
             status = statusText(),
             error = errorText,
-            temperature = "$SIMULATED_TEMPERATURE°C",
+            temperature = temperatureText,
+            weatherIconCode = weatherIconCode,
+            weatherWarning = weatherWarning,
             lineColorHex = catalog.line(config.lineCode)?.color ?: "#E2231A",
             showAdPanel = showAds,
             promo = if (showAds) promo else PromoView.None,
@@ -424,7 +475,9 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         const val LANGUAGE_ROTATION_MS = 45_000L
         const val IMAGE_AD_MS = 10_000L
         const val VIDEO_FALLBACK_MS = 10 * 60_000L
+        const val WEATHER_INTERVAL_MS = 10 * 60_000L
         const val SIMULATED_TEMPERATURE = 26
+        const val DEFAULT_WEATHER_ICON = "50"
 
         val PAX_PATTERNS = listOf(
             "LLMHMLLLM",
