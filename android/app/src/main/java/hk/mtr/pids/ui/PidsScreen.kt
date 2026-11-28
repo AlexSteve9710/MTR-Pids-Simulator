@@ -127,6 +127,17 @@ private fun StatusBar(ui: PidsUi) {
             .padding(start = 56.dp, end = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Active HKO warning (warnsum), drawn to the left of the weather icon.
+        val warning = rememberAssetImage(ui.warningIconCode?.let { "Weather_icon/$it.png" })
+        if (warning != null) {
+            Image(
+                bitmap = warning,
+                contentDescription = null,
+                modifier = Modifier.padding(end = 14.dp).height(54.dp),
+                contentScale = ContentScale.Fit,
+            )
+        }
+
         val weather = rememberAssetImage("Weather_icon/${ui.weatherIconCode}.png")
         if (weather != null) {
             Image(

@@ -65,6 +65,8 @@ data class PidsUi(
     val temperature: String = "26°C",
     /** HKO icon code currently displayed — live reading, or the fallback chosen in settings. */
     val weatherIconCode: String = "50",
+    /** Most severe active HKO warning code (warnsum), or null when there is none. */
+    val warningIconCode: String? = null,
     val weatherWarning: String = "",
     val lineColorHex: String = "#E2231A",
     val showAdPanel: Boolean = false,
@@ -100,6 +102,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     private val weatherClient = HkoWeatherClient()
     private var temperatureText: String = "$SIMULATED_TEMPERATURE°C"
     private var weatherIconCode: String = config.weatherIcon.ifBlank { DEFAULT_WEATHER_ICON }
+    private var warningIconCode: String? = null
     private var weatherWarning: String = ""
     private var hasLiveReading: Boolean = false
 
@@ -247,9 +250,14 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
                 weatherWarning = reading.warnings.joinToString(" · ")
                 weatherIconCode = reading.iconCodes.firstOrNull()?.toString() ?: config.weatherIcon
                 hasLiveReading = true
+
+                // Warnings come from warnsum; a failed fetch keeps the current icon.
+                val codes = runCatching { weatherClient.warningCodes(config.language) }.getOrNull()
+                if (codes != null) warningIconCode = HkoWeatherClient.primaryWarning(codes)
+
                 android.util.Log.d(
                     "MTRPIDS",
-                    "weather live: ${temperatureText} icon=$weatherIconCode warnings=${reading.warnings.size}",
+                    "weather live: ${temperatureText} icon=$weatherIconCode warning=${warningIconCode ?: "none"} warnings=${reading.warnings.size}",
                 )
                 publish()
                 return
@@ -260,7 +268,12 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
 
         temperatureText = "$SIMULATED_TEMPERATURE°C"
         weatherWarning = ""
+        warningIconCode = null
         weatherIconCode = config.weatherIcon.ifBlank { DEFAULT_WEATHER_ICON }
+        android.util.Log.d(
+            "MTRPIDS",
+            "weather simulated: live=${config.useLiveWeather} icon=$weatherIconCode",
+        )
         publish()
     }
 
@@ -439,6 +452,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
             error = errorText,
             temperature = temperatureText,
             weatherIconCode = weatherIconCode,
+            warningIconCode = warningIconCode,
             weatherWarning = weatherWarning,
             lineColorHex = catalog.line(config.lineCode)?.color ?: "#E2231A",
             showAdPanel = showAds,
