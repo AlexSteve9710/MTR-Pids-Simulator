@@ -27,12 +27,12 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock Grid.Row="0" Text="{Binding PaxHeaderZh}"
-                               FontSize="60" Foreground="#1A2B42"
+                               FontSize="96" Foreground="#1A2B42"
                                HorizontalAlignment="Center" Margin="20,24,20,0"/>
-                    <TextBlock Grid.Row="1" Text="Please move to Cars with more space"
+                    <TextBlock Grid.Row="1" Text="Please go to Cars with spacious space"
                                FontFamily="{x:Static local:PidsFonts.Latin}"
                                FontWeight="SemiBold"
-                               FontSize="42" Foreground="#1A2B42"
+                               FontSize="56" Foreground="#1A2B42"
                                HorizontalAlignment="Center" Margin="20,6,20,0"/>
 
                     <Viewbox Grid.Row="2" Stretch="Uniform" MaxHeight="250" Margin="40,6,40,10">
@@ -44,13 +44,13 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <StackPanel Margin="4,0" VerticalAlignment="Bottom">
-                                        <Image Source="{Binding Image}" Height="150" Stretch="Uniform"/>
-                                        <Grid Height="62" Margin="0,6,0,0">
+                                    <StackPanel Margin="8,0" VerticalAlignment="Bottom">
+                                        <Image Source="{Binding Image}" Height="100" Stretch="Uniform"/>
+                                        <Grid Height="80" Margin="0,4,0,0">
                                             <TextBlock Text="{Binding Number}"
                                                        FontFamily="{x:Static local:PidsFonts.Digits}"
                                                        FontWeight="SemiBold"
-                                                       FontSize="44" Foreground="#1A2B42"
+                                                       FontSize="64" Foreground="#1A2B42"
                                                        HorizontalAlignment="Center" VerticalAlignment="Top">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
