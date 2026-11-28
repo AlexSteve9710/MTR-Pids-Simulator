@@ -78,6 +78,12 @@
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0.078,0,0.033,0'}">
+                <!-- Active HKO warning (warnsum), left of the weather icon. -->
+                <Image Source="{Binding WarningIcon}"
+                       Height="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Scale}, ConverterParameter=0.075}"
+                       Stretch="Uniform"
+                       Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0,0,0.02,0'}"
+                       Visibility="{Binding HasWarningIcon, Converter={StaticResource BoolToVis}}"/>
                 <Grid VerticalAlignment="Center"
                       Margin="{Binding ActualHeight, ElementName=LayoutRoot, Converter={StaticResource Margin}, ConverterParameter='0,0,0.025,0'}">
                     <Image Source="{Binding WeatherIcon}"
