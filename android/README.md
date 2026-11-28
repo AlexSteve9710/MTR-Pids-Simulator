@@ -119,6 +119,7 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 |---|---|---|
 | 广告位黑屏、`FileNotFoundException: No content provider` | `VideoView.setVideoPath()` 在新 API 上走 ContentResolver，打不开 cache 文件 | 改用 `setVideoURI(Uri.fromFile(file))` |
 | 视频只 prepare 不播放、被 watchdog 当成失败跳过 | `setVideoURI()` 只做 prepare，`VideoView` 不会自动开始播放 | `onPrepared` 里显式 `start()` |
+| 乘客负载的车头比其它车厢矮一截 | 素材比例本身一致（车身都占画布高度 0.84）；`Image` 宽度无约束时 Compose 按位图宽度排版、高度由宽高比推导，忽略了 `height(150.dp)` | 按位图比例显式给出宽度，统一锁定 150dp 高 |
 | 乘客负载页车厢行超出面板、首尾车厢被裁切（手机上表现为"错位"） | 8 节车厢按 150dp 高保持比例总宽约 1655dp，超过广告区 1200dp；`Row` 不会像桌面版 `Viewbox` 那样自动缩小 | 新增 `ScaledToFit`（`SubcomposeLayout` + 只缩不放），整行等比缩到面板内 |
 | 视频无解码器时黑屏最长 10 分钟 | 只监听 `onPrepared`，而缺 codec 时文件仍能 prepare | 改为探测播放进度（`isPlaying && currentPosition > 0`），约 7 秒无进展就跳过 |
 | 板面贴左上角、右侧大片黑边 | `BoxWithConstraints` 默认 TopStart 对齐 | 显式 `contentAlignment = Center` |
