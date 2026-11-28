@@ -71,7 +71,10 @@ Live weather comes from the Hong Kong Observatory open data API
   station in the report;
 - the icon code returned by the API (`icon`, e.g. `50`) is looked up directly in the
   bundled HKO icon set in `Weather_icon/`;
-- active warnings (e.g. the Fire Danger Warning) are shown in the settings panel;
+- the most severe active warning comes from `dataType=warnsum` and its icon
+  (`Weather_icon/{code}.png`, e.g. `WFIRER` for the red fire danger warning) is shown
+  to the left of the weather icon; cancelled warnings are skipped;
+- active warnings (e.g. the Fire Danger Warning) are also shown in the settings panel;
 - it refreshes every 10 minutes, and the request follows the display language
   (`tc` / `sc` / `en`).
 

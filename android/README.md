@@ -105,6 +105,7 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 
 - 温度取「香港天文台」站点，其余地区站点作兜底；
 - 图标用 API 返回的 `icon` 代码（如 `50`）直接对应 `assets/Weather_icon/50.png`；
+- 警告图标取自 `dataType=warnsum` 的 `code`（如 `WFIRER`），按严重程度取一个，显示在天气图标左侧；
 - 现行警告（如火灾危险警告）显示在设置面板；
 - 每 10 分钟刷新一次，请求语言跟随显示语言（`tc` / `sc` / `en`）。
 
