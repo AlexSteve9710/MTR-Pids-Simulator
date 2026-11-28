@@ -12,17 +12,9 @@
     </UserControl.Resources>
 
     <Grid Background="Black" ClipToBounds="True">
-        <!-- Image / video advertisements -->
+        <!-- Image advertisements (video ads are drawn full-size by PidsView). -->
         <Image Source="{Binding CurrentAdImage}" Stretch="Uniform"
                Visibility="{Binding IsImageAd, Converter={StaticResource BoolToVis}}"/>
-        <MediaElement x:Name="AdVideo"
-                      Source="{Binding CurrentAdVideo}"
-                      Stretch="Uniform"
-                      Visibility="{Binding IsVideoAd, Converter={StaticResource BoolToVis}}"
-                      LoadedBehavior="Play" UnloadedBehavior="Manual" IsMuted="True"
-                      MediaOpened="AdVideo_MediaOpened"
-                      MediaEnded="AdVideo_MediaEnded"
-                      MediaFailed="AdVideo_MediaFailed"/>
 
         <!-- Passenger load: simulated car occupancy -->
         <Grid Background="White" Visibility="{Binding IsPaxLoadPromo, Converter={StaticResource BoolToVis}}">
