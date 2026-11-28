@@ -1,6 +1,7 @@
 package hk.mtr.pids.ui
 
 import androidx.compose.foundation.Image
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 private const val DESIGN_WIDTH = 1280f
 private const val DESIGN_HEIGHT = 720f
 
+/** Below this width (in design units) the board falls back to letterboxing. */
+private const val MIN_DESIGN_WIDTH = 900f
+
 private const val STATUS_HEIGHT = 108f
 private const val CONTENT_HEIGHT = 612f
 private const val ROW_HEIGHT = 153f
@@ -47,6 +51,9 @@ private const val PROMO_HEIGHT = 459f
 fun PidsScreen(viewModel: PidsViewModel) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
 
+    // Back closes the settings overlay instead of leaving the app.
+    BackHandler(enabled = ui.settingsOpen) { viewModel.closeSettings() }
+
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         DesignCanvas {
             Board(ui, viewModel)
@@ -54,18 +61,34 @@ fun PidsScreen(viewModel: PidsViewModel) {
     }
 }
 
+/**
+ * The board is designed on a 720-unit-tall canvas. Everything is scaled by the screen
+ * height, and the canvas takes the full screen width in those units, so the layout
+ * fills the display instead of being letterboxed: columns are weight-based, so extra
+ * width goes to them rather than to black bars. Very narrow screens fall back to
+ * fitting the whole 16:9 canvas.
+ */
 @Composable
 private fun DesignCanvas(content: @Composable () -> Unit) {
-    // BoxWithConstraints defaults to TopStart alignment, which would pin the board
-    // to the corner on screens that are not exactly 16:9.
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val scale = minOf(maxWidth.value / DESIGN_WIDTH, maxHeight.value / DESIGN_HEIGHT)
         val base = LocalDensity.current
+        val scaleByHeight = if (maxHeight.value > 0f) maxHeight.value / DESIGN_HEIGHT else 1f
+        val designWidth = maxWidth.value / scaleByHeight
 
-        CompositionLocalProvider(
-            LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
-        ) {
-            Box(Modifier.size(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)) { content() }
+        if (designWidth < MIN_DESIGN_WIDTH) {
+            // Too narrow for the wide layout: fit the whole 16:9 canvas instead.
+            val scale = minOf(maxWidth.value / DESIGN_WIDTH, scaleByHeight)
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
+            ) {
+                Box(Modifier.size(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)) { content() }
+            }
+        } else {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = base.density * scaleByHeight, fontScale = 1f),
+            ) {
+                Box(Modifier.size(designWidth.dp, DESIGN_HEIGHT.dp)) { content() }
+            }
         }
     }
 }
