@@ -94,6 +94,8 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 - 乘客负载面板（8 车厢、绿/橙/红负载、车厢号）
 - 图片广告轮播；45 秒中英轮换（`Tsuen Wan` / `3 min` / `SIMULATION`）
 - 设置面板：全部复选框、特别广播/线路/车站三个下拉框，`stations.json` 解析与线路→车站联动
+- 运行时广告目录的优先级（推入 `pick-*` 文件后看板改用它们）
+- 系统 Photo Picker 可正常唤起；车厢行缩放修复后 8 节车厢完整居中
 
 ## 测试中发现并修掉的问题
 
@@ -101,6 +103,7 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 |---|---|---|
 | 广告位黑屏、`FileNotFoundException: No content provider` | `VideoView.setVideoPath()` 在新 API 上走 ContentResolver，打不开 cache 文件 | 改用 `setVideoURI(Uri.fromFile(file))` |
 | 视频只 prepare 不播放、被 watchdog 当成失败跳过 | `setVideoURI()` 只做 prepare，`VideoView` 不会自动开始播放 | `onPrepared` 里显式 `start()` |
+| 乘客负载页车厢行超出面板、首尾车厢被裁切（手机上表现为"错位"） | 8 节车厢按 150dp 高保持比例总宽约 1655dp，超过广告区 1200dp；`Row` 不会像桌面版 `Viewbox` 那样自动缩小 | 新增 `ScaledToFit`（`SubcomposeLayout` + 只缩不放），整行等比缩到面板内 |
 | 视频无解码器时黑屏最长 10 分钟 | 只监听 `onPrepared`，而缺 codec 时文件仍能 prepare | 改为探测播放进度（`isPlaying && currentPosition > 0`），约 7 秒无进展就跳过 |
 | 板面贴左上角、右侧大片黑边 | `BoxWithConstraints` 默认 TopStart 对齐 | 显式 `contentAlignment = Center` |
 
@@ -124,6 +127,20 @@ adb shell am start -n hk.mtr.pids/.MainActivity
 adb push advert1.jpg /sdcard/Android/data/hk.mtr.pids/files/ads/
 adb push promo.mp4   /sdcard/Android/data/hk.mtr.pids/files/ads/
 ```
+
+### 从相册选择轮播素材（最多 10 个）
+
+设置面板 → **Choose images / videos from gallery (max 10)**，调用系统 Photo Picker（Android 13+
+原生、低版本自动回退到文档选择器，**都不需要存储权限**）。选好后：
+
+- 文件被**复制**到上面的运行时目录，命名为 `pick-01.jpg` … `pick-10.mp4`，因此**重启后依然有效**，
+  也不依赖 content:// 读取授权；
+- 每次选择会先删除上一次导入的 `pick-*` 文件（`adb push` 进来的文件不受影响）；
+- 立即重建轮播，不用点 Apply；设置面板会显示「Imported N advert(s)」与当前目录、文件数；
+- 支持 `jpg / jpeg / png / webp / bmp` 与 `mp4 / mov / m4v / 3gp / webm / mkv / wmv / avi`；
+- **Clear picked** 删除导入的文件，轮播回落到剩下的素材（没有则用内置 assets）。
+
+轮播顺序与桌面版一致：先播全部视频（按文件名），再轮流显示图片（各 10 秒）。
 
 ## 授权提醒
 

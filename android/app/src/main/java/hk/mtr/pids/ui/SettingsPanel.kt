@@ -1,6 +1,9 @@
 package hk.mtr.pids.ui
 
 import androidx.compose.foundation.background
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +45,8 @@ private val PROMOS = listOf(
     "紅磡屯馬綫轉乘 / Hung Hom Tuen Ma transfer" to "HUH_TML",
     "緊急信息 / Emergency message" to "EMERGENCY",
 )
+
+private const val MAX_AD_PICKS = 10
 
 private fun languageName(code: String): String = when (code) {
     "EN" -> "English"
@@ -92,6 +97,39 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 fontSize = 15.sp,
                 color = Color(0xFF526779),
             )
+
+            val pickAds = rememberLauncherForActivityResult(
+                ActivityResultContracts.PickMultipleVisualMedia(MAX_AD_PICKS),
+            ) { uris -> viewModel.importAds(uris) }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    onClick = {
+                        pickAds.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo),
+                        )
+                    },
+                    modifier = Modifier.padding(start = 54.dp, top = 6.dp),
+                ) {
+                    Text("Choose images / videos from gallery (max $MAX_AD_PICKS)", fontSize = 17.sp)
+                }
+
+                OutlinedButton(
+                    onClick = { viewModel.clearImportedAds() },
+                    modifier = Modifier.padding(start = 8.dp, top = 6.dp),
+                ) {
+                    Text("Clear picked", fontSize = 17.sp)
+                }
+            }
+
+            if (ui.adsMessage.isNotBlank()) {
+                Text(
+                    ui.adsMessage,
+                    modifier = Modifier.padding(start = 54.dp, top = 4.dp),
+                    fontSize = 15.sp,
+                    color = Color(0xFF1D6B3F),
+                )
+            }
             Toggle("Show 模擬 / LIVE label in the status bar", draft.showModeLabel) {
                 draft = draft.copy(showModeLabel = it)
             }
