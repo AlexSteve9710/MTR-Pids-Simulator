@@ -28,6 +28,67 @@ public sealed class WeatherService : IDisposable
     private const string Endpoint =
         "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread";
 
+    private const string WarningEndpoint =
+        "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum";
+
+    /// <summary>
+    /// Active warning codes (e.g. WFIRER, TC8NE) from the warning summary, without the
+    /// ones that are being cancelled.
+    /// </summary>
+    public async Task<IReadOnlyList<string>> FetchWarningCodesAsync(
+        string language, CancellationToken cancellationToken = default)
+    {
+        var lang = language switch { "EN" => "en", "SC" => "sc", _ => "tc" };
+
+        using var response = await _http.GetAsync($"{WarningEndpoint}&lang={lang}", cancellationToken);
+        response.EnsureSuccessStatusCode();
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        var root = doc.RootElement;
+
+        if (root.ValueKind != JsonValueKind.Object) return [];
+
+        var codes = new List<string>();
+
+        foreach (var entry in root.EnumerateObject())
+        {
+            if (entry.Value.ValueKind != JsonValueKind.Object) continue;
+
+            var action = entry.Value.TryGetProperty("actionCode", out var actionValue)
+                ? actionValue.GetString() ?? ""
+                : "";
+            if (action.Equals("CANCEL", StringComparison.OrdinalIgnoreCase)) continue;
+
+            var code = entry.Value.TryGetProperty("code", out var codeValue)
+                ? codeValue.GetString() ?? ""
+                : "";
+            if (string.IsNullOrWhiteSpace(code)) code = entry.Name;
+            if (!string.IsNullOrWhiteSpace(code)) codes.Add(code.ToUpperInvariant());
+        }
+
+        return codes;
+    }
+
+    /// <summary>Highest-priority active warning code, or null when there is none.</summary>
+    public static string? SelectPrimaryWarning(IReadOnlyList<string> codes)
+    {
+        foreach (var wanted in WarningPriority)
+        {
+            if (codes.Contains(wanted)) return wanted;
+        }
+
+        return codes.Count > 0 ? codes[0] : null;
+    }
+
+    /// <summary>Most severe first; also the order the icons are picked in.</summary>
+    private static readonly string[] WarningPriority =
+    [
+        "TC10", "TC9", "TC8NE", "TC8NW", "TC8SE", "TC8SW",
+        "WRAINR", "WRAINB", "WRAINA", "WTS",
+        "WFIRER", "WFIREY", "WL", "WMSGNL",
+        "WFROST", "WCOLD", "WHOT", "WFNTSA", "WTMW",
+    ];
+
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
     /// <summary>Real-time reading for Hong Kong; null when the API cannot be reached.</summary>

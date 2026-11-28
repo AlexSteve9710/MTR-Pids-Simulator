@@ -90,6 +90,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     private ImageSource? _currentAdImage;
     private Uri? _currentAdVideo;
     private ImageSource? _weatherIcon;
+    private ImageSource? _warningIcon;
 
     public PidsViewModel(StationCatalogService catalog, TrainDataService trains)
     {
@@ -126,6 +127,18 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     }
 
     public bool HasWeatherIcon => _weatherIcon is not null;
+
+    /// <summary>Most severe active HKO warning icon, left of the weather icon.</summary>
+    public ImageSource? WarningIcon
+    {
+        get => _warningIcon;
+        private set
+        {
+            if (Set(ref _warningIcon, value)) OnPropertyChanged(nameof(HasWarningIcon));
+        }
+    }
+
+    public bool HasWarningIcon => _warningIcon is not null;
 
     public bool IsEnglish => _displayLanguage == "EN";
 
@@ -603,6 +616,24 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
+    /// Picks the most severe active warning from warnsum and shows its icon to the left
+    /// of the weather icon. A failed fetch leaves the current icon alone.
+    /// </summary>
+    private async Task LoadWarningIconAsync()
+    {
+        try
+        {
+            var codes = await _weather.FetchWarningCodesAsync(_config.Language);
+            var primary = WeatherService.SelectPrimaryWarning(codes);
+            WarningIcon = primary is null ? null : _weather.LoadIcon(primary);
+        }
+        catch (Exception)
+        {
+            // Keep whatever warning icon is already on screen.
+        }
+    }
+
+    /// <summary>
     /// Live reading from the Hong Kong Observatory (temperature + icon code), falling
     /// back to the simulated 26 °C and the chosen icon when offline or switched off.
     /// </summary>
@@ -628,6 +659,8 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
                 var iconCode = snapshot.IconCodes.FirstOrDefault();
                 WeatherIcon = (iconCode > 0 ? _weather.LoadIcon(iconCode.ToString()) : null)
                     ?? _weather.LoadIcon(_config.WeatherIconCode);
+
+                await LoadWarningIconAsync();
                 return;
             }
 
@@ -636,6 +669,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
             if (_weatherIcon is not null) return;
         }
 
+        WarningIcon = null;
         TemperatureText = $"{WeatherService.SimulatedTemperatureCelsius}°C";
         WeatherWarningText = "";
 
