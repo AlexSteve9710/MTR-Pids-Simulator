@@ -138,6 +138,9 @@ private fun AdVideo(path: String, inAssets: Boolean, viewModel: PidsViewModel) {
 /** Slight enlargement over the fitted size, as on the desktop build. */
 private const val VIDEO_ZOOM = 1.25f
 
+/** Car artwork height in design units; every car is drawn at this height. */
+private const val CAR_HEIGHT = 150f
+
 /** Natural aspect ratio of the video file, falling back to 16:9. */
 private fun videoAspect(file: File?): Float {
     if (file == null) return 16f / 9f
@@ -250,10 +253,14 @@ private fun PaxCarItem(car: PaxCar, variant: String) {
 
     Column(Modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (image != null) {
+            // Height must be pinned explicitly: with an unbounded width Compose sizes an
+            // Image from the bitmap's intrinsic width and derives the height from the
+            // aspect ratio, which made the head car (1.55:1) shorter than the others.
+            val carWidth = CAR_HEIGHT * image.width / image.height
             Image(
                 bitmap = image,
                 contentDescription = null,
-                modifier = Modifier.height(150.dp),
+                modifier = Modifier.height(CAR_HEIGHT.dp).width(carWidth.dp),
                 contentScale = ContentScale.Fit,
             )
         }
