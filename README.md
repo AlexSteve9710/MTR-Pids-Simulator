@@ -18,12 +18,13 @@ Windows desktop MTR Passenger Information Display System (PIDS) simulator.
 
 ## Build
 
-Requires Windows and the .NET 8 SDK.
+Requires Windows and the .NET 8 SDK. The project is self-contained and publishes as a
+single file, so builds are RID-specific:
 
 ```powershell
 dotnet restore
-dotnet build -c Release
-dotnet run
+dotnet build -c Release -r win-x64     # output: bin\Release\net8.0-windows\win-x64\
+dotnet run -c Release -r win-x64
 ```
 
 ## Release

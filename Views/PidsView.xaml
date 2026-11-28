@@ -175,6 +175,18 @@
                     </Style>
                 </TextBlock.Style>
             </TextBlock>
+
+            <!-- Video ads play full-size over the whole content area, with sound. -->
+            <Border Panel.ZIndex="10" Background="Black"
+                    Visibility="{Binding IsVideoAd, Converter={StaticResource BoolToVis}}">
+                <MediaElement x:Name="AdVideo"
+                              Source="{Binding CurrentAdVideo}"
+                              Stretch="Uniform"
+                              LoadedBehavior="Play" UnloadedBehavior="Manual" Volume="1"
+                              MediaOpened="AdVideo_MediaOpened"
+                              MediaEnded="AdVideo_MediaEnded"
+                              MediaFailed="AdVideo_MediaFailed"/>
+            </Border>
         </Grid>
 
         <!-- Full-screen emergency announcement (covers the whole display) -->
