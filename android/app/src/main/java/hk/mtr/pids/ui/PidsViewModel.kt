@@ -158,9 +158,9 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val copied = withContext(Dispatchers.IO) { ads.replacePicked(uris) }
             adsMessage = if (copied == 0) {
-                "No supported image or video was imported."
+                "沒有匯入支援的圖片或影片。"
             } else {
-                "Imported $copied advert(s); the rotation now uses them."
+                "已匯入 $copied 個廣告，輪播已更新。"
             }
             rebuildPromotions()
             publish()
@@ -172,9 +172,9 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val removed = withContext(Dispatchers.IO) { ads.clearPicked() }
             adsMessage = if (removed == 0) {
-                "There are no imported adverts to clear."
+                "沒有可清除的已選廣告。"
             } else {
-                "Removed $removed imported advert(s)."
+                "已移除 $removed 個已選廣告。"
             }
             rebuildPromotions()
             publish()
@@ -195,8 +195,8 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     /** Shown in the settings panel so the ad source in use is obvious on the device. */
     fun adsSummary(): String {
         val source = ads.resolve()
-        val where = source.folder?.absolutePath ?: "assets/ads (bundled)"
-        return "Adverts: $where — ${source.items.size} file(s)"
+        val where = source.folder?.absolutePath ?: "assets/ads（內置）"
+        return "廣告來源：$where（${source.items.size} 個檔案）"
     }
 
     // ------------------------------------------------------------------- timers

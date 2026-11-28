@@ -35,13 +35,13 @@ public sealed class SettingsViewModel : ObservableObject
         ApplyCommand = new RelayCommand(async _ => await ApplyAsync());
         CloseCommand = new RelayCommand(_ => IsOpen = false);
 
-        PromoOptions.Add(new PromoOption { Id = "NONE", DisplayName = "正常輪播 / Normal rotation" });
-        PromoOptions.Add(new PromoOption { Id = "STANDBACK_TRAIN", DisplayName = "請勿靠近車門 / Stand back from train doors" });
-        PromoOptions.Add(new PromoOption { Id = "STANDBACK_PSD", DisplayName = "請勿靠近幕門 / Stand back from platform doors" });
-        PromoOptions.Add(new PromoOption { Id = "STANDBACK_APG", DisplayName = "請勿靠近閘門 / Stand back from platform gates" });
-        PromoOptions.Add(new PromoOption { Id = "WELCOME_MTR", DisplayName = "歡迎乘搭港鐵 / Welcome to the MTR" });
-        PromoOptions.Add(new PromoOption { Id = "HUH_TML", DisplayName = "紅磡屯馬綫轉乘 / Hung Hom Tuen Ma transfer" });
-        PromoOptions.Add(new PromoOption { Id = "EMERGENCY", DisplayName = "緊急信息 / Emergency message" });
+        PromoOptions.Add(new PromoOption { Id = "NONE", DisplayName = "正常輪播" });
+        PromoOptions.Add(new PromoOption { Id = "STANDBACK_TRAIN", DisplayName = "請勿靠近車門" });
+        PromoOptions.Add(new PromoOption { Id = "STANDBACK_PSD", DisplayName = "請勿靠近幕門" });
+        PromoOptions.Add(new PromoOption { Id = "STANDBACK_APG", DisplayName = "請勿靠近閘門" });
+        PromoOptions.Add(new PromoOption { Id = "WELCOME_MTR", DisplayName = "歡迎乘搭港鐵" });
+        PromoOptions.Add(new PromoOption { Id = "HUH_TML", DisplayName = "紅磡屯馬綫轉乘" });
+        PromoOptions.Add(new PromoOption { Id = "EMERGENCY", DisplayName = "緊急信息" });
     }
 
     public ObservableCollection<LineInfo> Lines { get; } = [];
@@ -128,7 +128,7 @@ public sealed class SettingsViewModel : ObservableObject
         var config = BuildConfig();
         if (config is null)
         {
-            ErrorText = "Select a line and station before applying.";
+            ErrorText = "請先選擇路綫與車站再套用。";
             return;
         }
 

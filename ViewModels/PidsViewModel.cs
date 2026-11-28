@@ -32,7 +32,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
 
     /// <summary>Settings label for the rotation toggle; keeps the number in one place.</summary>
     public static string LanguageRotationLabel =>
-        $"Rotate 中文 / English every {LanguageRotationSeconds} seconds";
+        $"每 {LanguageRotationSeconds} 秒輪換中文／英文";
 
     private static readonly TimeSpan LanguageRotationInterval = TimeSpan.FromSeconds(LanguageRotationSeconds);
     private static readonly TimeSpan ImageAdDuration = TimeSpan.FromSeconds(10);

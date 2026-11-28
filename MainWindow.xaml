@@ -22,7 +22,7 @@
                 HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10"
                 Width="40" Height="40" FontSize="22" FontFamily="Segoe UI Symbol"
                 Foreground="#B8D2E6" Background="Transparent" BorderThickness="0"
-                Cursor="Hand" ToolTip="Settings (F2)"/>
+                Cursor="Hand" ToolTip="設定（F2）"/>
 
         <Grid x:Name="SettingsOverlay"
               Visibility="{Binding Settings.IsOpen, Converter={StaticResource BoolToVis}}"
