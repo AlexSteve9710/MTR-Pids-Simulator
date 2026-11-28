@@ -37,13 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val PROMOS = listOf(
-    "正常輪播 / Normal rotation" to "NONE",
-    "請勿靠近車門 / Stand back from train doors" to "STANDBACK_TRAIN",
-    "請勿靠近幕門 / Stand back from platform doors" to "STANDBACK_PSD",
-    "請勿靠近閘門 / Stand back from platform gates" to "STANDBACK_APG",
-    "歡迎乘搭港鐵 / Welcome to the MTR" to "WELCOME_MTR",
-    "紅磡屯馬綫轉乘 / Hung Hom Tuen Ma transfer" to "HUH_TML",
-    "緊急信息 / Emergency message" to "EMERGENCY",
+    "正常輪播" to "NONE",
+    "請勿靠近車門" to "STANDBACK_TRAIN",
+    "請勿靠近幕門" to "STANDBACK_PSD",
+    "請勿靠近閘門" to "STANDBACK_APG",
+    "歡迎乘搭港鐵" to "WELCOME_MTR",
+    "紅磡屯馬綫轉乘" to "HUH_TML",
+    "緊急信息" to "EMERGENCY",
 )
 
 private const val MAX_AD_PICKS = 10
@@ -52,6 +52,11 @@ private fun languageName(code: String): String = when (code) {
     "EN" -> "English"
     "SC" -> "简体中文"
     else -> "繁體中文"
+}
+
+private fun directionName(code: String): String = when (code) {
+    "DOWN" -> "下行"
+    else -> "上行"
 }
 
 @Composable
@@ -74,21 +79,21 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 .padding(horizontal = 30.dp, vertical = 26.dp)
                 .verticalScroll(rememberScrollState()),
         ) {
-            Text("PIDS Settings", fontSize = 32.sp, color = Color(0xFF12293F))
+            Text("PIDS 設定", fontSize = 32.sp, color = Color(0xFF12293F))
             Text(
-                "顯示設定 / Display configuration",
+                "顯示設定",
                 modifier = Modifier.padding(top = 4.dp),
                 fontSize = 17.sp,
                 color = Color(0xFF526779),
             )
 
-            Toggle("Simulation mode (clear to use the live MTR API)", draft.simulation) {
+            Toggle("模擬模式（取消勾選則使用港鐵實時 API）", draft.simulation) {
                 draft = draft.copy(simulation = it)
             }
-            Toggle("Rotate 中文 / English every 45 seconds", draft.rotateLanguage) {
+            Toggle("每 45 秒輪換中文／英文", draft.rotateLanguage) {
                 draft = draft.copy(rotateLanguage = it)
             }
-            Toggle("Show promotions (ads, passenger load, announcements)", draft.showAds) {
+            Toggle("顯示宣傳內容（廣告、車廂載客情況、特別廣播）", draft.showAds) {
                 draft = draft.copy(showAds = it)
             }
             Text(
@@ -111,14 +116,14 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                     },
                     modifier = Modifier.padding(start = 54.dp, top = 6.dp),
                 ) {
-                    Text("Choose images / videos from gallery (max $MAX_AD_PICKS)", fontSize = 17.sp)
+                    Text("從相簿選擇圖片／影片（最多 $MAX_AD_PICKS 個）", fontSize = 17.sp)
                 }
 
                 OutlinedButton(
                     onClick = { viewModel.clearImportedAds() },
                     modifier = Modifier.padding(start = 8.dp, top = 6.dp),
                 ) {
-                    Text("Clear picked", fontSize = 17.sp)
+                    Text("清除已選", fontSize = 17.sp)
                 }
             }
 
@@ -130,21 +135,21 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                     color = Color(0xFF1D6B3F),
                 )
             }
-            Toggle("Show 模擬 / LIVE label in the status bar", draft.showModeLabel) {
+            Toggle("在狀態欄顯示「模擬／實時」標示", draft.showModeLabel) {
                 draft = draft.copy(showModeLabel = it)
             }
-            Toggle("Show passenger-load display (simulated)", draft.showPaxLoad) {
+            Toggle("顯示車廂載客情況（模擬）", draft.showPaxLoad) {
                 draft = draft.copy(showPaxLoad = it)
             }
 
             Picker(
-                label = "Special announcement",
+                label = "特別廣播",
                 current = PROMOS.firstOrNull { it.second == draft.specialPromo }?.first ?: PROMOS.first().first,
                 options = PROMOS,
             ) { draft = draft.copy(specialPromo = it) }
 
             Picker(
-                label = "Line",
+                label = "路綫",
                 current = ui.lines.firstOrNull { it.code == draft.lineCode }?.displayName ?: draft.lineCode,
                 options = ui.lines.map { it.displayName to it.code },
             ) { code ->
@@ -153,35 +158,35 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
             }
 
             Picker(
-                label = "Station",
+                label = "車站",
                 current = stations.firstOrNull { it.code == draft.stationCode }?.displayName ?: draft.stationCode,
                 options = stations.map { it.displayName to it.code },
             ) { draft = draft.copy(stationCode = it) }
 
             Picker(
-                label = "Direction",
-                current = draft.direction,
-                options = listOf("UP" to "UP", "DOWN" to "DOWN"),
+                label = "方向",
+                current = directionName(draft.direction),
+                options = listOf("上行" to "UP", "下行" to "DOWN"),
             ) { draft = draft.copy(direction = it) }
 
             Picker(
-                label = "Display language",
+                label = "顯示語言",
                 current = languageName(draft.language),
                 options = listOf("繁體中文" to "TC", "简体中文" to "SC", "English" to "EN"),
             ) { draft = draft.copy(language = it) }
 
-            Toggle("Use live weather from the Hong Kong Observatory", draft.useLiveWeather) {
+            Toggle("使用香港天文台實時天氣", draft.useLiveWeather) {
                 draft = draft.copy(useLiveWeather = it)
             }
             Text(
-                "Temperature and icon come from the HKO real-time report; offline, the fallback icon below is used.",
+                "氣溫與圖示來自天文台實時報告；離線時改用下方的備用圖示。",
                 modifier = Modifier.padding(start = 54.dp, top = 2.dp),
                 fontSize = 15.sp,
                 color = Color(0xFF526779),
             )
 
             Picker(
-                label = "Fallback weather icon (live weather off or offline)",
+                label = "備用天氣圖示（關閉實時天氣或離線時使用）",
                 current = draft.weatherIcon,
                 options = weatherIcons.map { it to it },
             ) { draft = draft.copy(weatherIcon = it) }
@@ -199,16 +204,16 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 Button(
                     onClick = {
                         if (draft.lineCode.isBlank() || draft.stationCode.isBlank()) {
-                            error = "Select a line and station before applying."
+                            error = "請先選擇路綫與車站再套用。"
                         } else {
                             error = ""
                             viewModel.applyConfig(draft)
                             viewModel.closeSettings()
                         }
                     },
-                ) { Text("Apply / Refresh") }
+                ) { Text("套用／重新整理") }
 
-                Button(onClick = { viewModel.closeSettings() }) { Text("Close") }
+                Button(onClick = { viewModel.closeSettings() }) { Text("關閉") }
             }
 
             if (error.isNotBlank()) {
@@ -219,9 +224,9 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
             }
 
             Text(
-                "API data refreshes every 10 seconds; the countdown updates every second. " +
-                    "Adverts are read from Android/data/hk.mtr.pids/files/ads/ — press Apply to rescan — " +
-                    "and the bundled assets are used when that folder is empty.",
+                "API 資料每 10 秒更新一次；倒數每秒更新。" +
+                    "廣告讀取自 Android/data/hk.mtr.pids/files/ads/（按「套用」重新掃描），" +
+                    "該目錄為空時使用內置素材。",
                 modifier = Modifier.padding(top = 14.dp),
                 fontSize = 16.sp,
                 color = Color(0xFF526779),
