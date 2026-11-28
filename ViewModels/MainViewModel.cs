@@ -17,8 +17,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         Pids.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(PidsViewModel.ErrorText))
-                Settings.ApiErrorText = Pids.ErrorText;
+            switch (e.PropertyName)
+            {
+                case nameof(PidsViewModel.ErrorText):
+                    Settings.ApiErrorText = Pids.ErrorText;
+                    break;
+                case nameof(PidsViewModel.WeatherWarningText):
+                    Settings.WeatherWarningText = Pids.WeatherWarningText;
+                    break;
+            }
         };
     }
 

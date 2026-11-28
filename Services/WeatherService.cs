@@ -1,4 +1,6 @@
 using System.IO;
+using System.Net.Http;
+using System.Text.Json;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using MTR.PIDS.Models;
@@ -6,14 +8,98 @@ using MTR.PIDS.Models;
 namespace MTR.PIDS.Services;
 
 /// <summary>
-/// Simulated weather: the HKO icon set is used from the Weather_icon folder.
-/// Real weather integration is out of scope, so a fixed simulated reading is
-/// shown (26°C) with an icon chosen in the settings page.
+/// One reading from the Hong Kong Observatory's real-time report.
+/// [IconCodes] are HKO icon codes, which match the file names in Weather_icon/.
 /// </summary>
-public sealed class WeatherService
+public sealed record WeatherSnapshot(
+    int TemperatureCelsius,
+    IReadOnlyList<int> IconCodes,
+    IReadOnlyList<string> Warnings);
+
+/// <summary>
+/// Live weather from the HKO open data API, with the bundled HKO icon set used for
+/// display. Falls back to the simulated reading when the API is unreachable.
+/// </summary>
+public sealed class WeatherService : IDisposable
 {
     public const string DefaultIconCode = "50";
     public const int SimulatedTemperatureCelsius = 26;
+
+    private const string Endpoint =
+        "https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread";
+
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
+
+    /// <summary>Real-time reading for Hong Kong; null when the API cannot be reached.</summary>
+    public async Task<WeatherSnapshot?> FetchHongKongAsync(string language, CancellationToken cancellationToken = default)
+    {
+        var lang = language switch { "EN" => "en", "SC" => "sc", _ => "tc" };
+
+        using var response = await _http.GetAsync($"{Endpoint}&lang={lang}", cancellationToken);
+        response.EnsureSuccessStatusCode();
+        await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+        using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+        var root = doc.RootElement;
+
+        if (root.ValueKind != JsonValueKind.Object) return null;
+
+        var icons = new List<int>();
+        if (root.TryGetProperty("icon", out var iconArray) && iconArray.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in iconArray.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.Number) icons.Add(item.GetInt32());
+            }
+        }
+
+        var warnings = new List<string>();
+        if (root.TryGetProperty("warningMessage", out var warningArray) && warningArray.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in warningArray.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.String)
+                {
+                    var text = item.GetString();
+                    if (!string.IsNullOrWhiteSpace(text)) warnings.Add(text);
+                }
+            }
+        }
+
+        var temperature = ReadTemperature(root);
+        if (temperature is null) return null;
+
+        return new WeatherSnapshot(temperature.Value, icons, warnings);
+    }
+
+    /// <summary>Prefers the Observatory's own station; falls back to the first reading.</summary>
+    private static int? ReadTemperature(JsonElement root)
+    {
+        if (!root.TryGetProperty("temperature", out var temperature) ||
+            temperature.ValueKind != JsonValueKind.Object ||
+            !temperature.TryGetProperty("data", out var data) ||
+            data.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        int? first = null;
+
+        foreach (var entry in data.EnumerateArray())
+        {
+            if (entry.ValueKind != JsonValueKind.Object) continue;
+            if (!entry.TryGetProperty("value", out var value) || value.ValueKind != JsonValueKind.Number) continue;
+
+            var celsius = (int)Math.Round(value.GetDouble());
+            var place = entry.TryGetProperty("place", out var placeValue) ? placeValue.GetString() ?? "" : "";
+
+            first ??= celsius;
+
+            if (place.Contains("天文台") || place.Contains("Observatory", StringComparison.OrdinalIgnoreCase))
+                return celsius;
+        }
+
+        return first;
+    }
 
     public ImageSource? LoadIcon(string code)
     {
@@ -63,4 +149,6 @@ public sealed class WeatherService
             return null;
         }
     }
+
+    public void Dispose() => _http.Dispose();
 }

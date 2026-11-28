@@ -64,10 +64,21 @@ git push origin v0.1.0
 
 ## Weather
 
-The weather indicator is simulated (no live weather API): 26°C with an icon from the
-HKO icon set in `Weather_icon/`. Choose the icon from the **Weather icon (simulated)**
-dropdown in the settings page; the code is stored as `WeatherIconCode` in
-`settings.json`. If the icon cannot be loaded the built-in sun glyph is used.
+Live weather comes from the Hong Kong Observatory open data API
+(`rhrread`, the real-time report for Hong Kong):
+
+- the temperature is the Observatory station's reading, falling back to the first
+  station in the report;
+- the icon code returned by the API (`icon`, e.g. `50`) is looked up directly in the
+  bundled HKO icon set in `Weather_icon/`;
+- active warnings (e.g. the Fire Danger Warning) are shown in the settings panel;
+- it refreshes every 10 minutes, and the request follows the display language
+  (`tc` / `sc` / `en`).
+
+Turn it off with **Use live weather from the Hong Kong Observatory** in the settings
+page. Without it — or when the device is offline at start-up — the display falls back
+to the simulated 26 °C and the icon chosen in **Fallback weather icon**. A failed
+refresh keeps the last live reading on screen.
 
 ## Fonts
 
@@ -195,7 +206,8 @@ MTR.PIDS/
 ## Current scope
 
 Phase 1 foundation plus the first parts of the Phase 2 visual/advertising work.
-Weather is still a placeholder (`26°C`).
+Weather is live from the Hong Kong Observatory on the desktop build; the Android port
+still shows the simulated reading.
 
 ## Licence
 
