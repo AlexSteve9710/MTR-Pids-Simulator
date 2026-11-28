@@ -21,6 +21,8 @@ android/.cxx/
 *.aab
 *.jks
 *.keystore
+# …except the shared demo signing key, which every build (local and CI) must use.
+!android/keystore/mtr-pids-release.jks
 
 # Release artifacts built locally
 dist/

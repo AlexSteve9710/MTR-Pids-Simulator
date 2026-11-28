@@ -16,14 +16,27 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // One stable key for every build, committed on purpose: the default debug
+        // keystore is machine-local, so CI released each APK with a different key and
+        // updates failed with INSTALL_FAILED_UPDATE_INCOMPATIBLE. Demo key only —
+        // replace it (and this password) before any store distribution.
+        create("shared") {
+            storeFile = rootProject.file("keystore/mtr-pids-release.jks")
+            storePassword = "mtrpids"
+            keyAlias = "mtr-pids"
+            keyPassword = "mtrpids"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Demo signing: reuse the debug key so the release APK installs without
-            // provisioning a keystore. Swap in your own signingConfig before any
-            // real distribution.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
 

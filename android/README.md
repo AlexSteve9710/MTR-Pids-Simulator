@@ -158,6 +158,15 @@ adb push promo.mp4   /sdcard/Android/data/hk.mtr.pids/files/ads/
 
 轮播顺序与桌面版一致：先播全部视频（按文件名），再轮流显示图片（各 10 秒）。
 
+## 签名
+
+debug 与 release 统一使用仓库内的 `android/keystore/mtr-pids-release.jks`（别名 `mtr-pids`，口令
+`mtrpids`，提交到仓库是刻意的——否则本地与 CI 各自生成 debug key，每次发布的 APK 签名不同，升级会报
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE`）。这只是一个演示密钥，上架应用商店前请替换为本机私有 keystore 并改掉口令。
+
+> 早期版本（≤ v0.3.2 的 GitHub Release）用的是各机器自带的 debug key，签名与现在不同；从旧版升级到本版之后的
+> APK 需要**先卸载一次**。
+
 ## 授权提醒
 
 本仓库**代码**以 GPL-3.0 发布，**文档与素材**以 CC BY-SA 4.0 发布，详见根目录 README 的 Licence 一节。
