@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -27,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -41,9 +39,8 @@ import hk.mtr.pids.data.MAX_CUSTOM_FRACTION
 import hk.mtr.pids.data.MIN_CUSTOM_FRACTION
 import kotlin.math.abs
 
-/** The reference board was drawn on a 16:9 1280x720 canvas; everything is laid out
- *  in those units and scaled to the device. */
-private const val DESIGN_WIDTH = 1280f
+/** The reference board was drawn on a 1280x720 canvas; everything is laid out in
+ *  those units and scaled to the device. */
 private const val DESIGN_HEIGHT = 720f
 
 private const val STATUS_HEIGHT = 108f
@@ -101,9 +98,10 @@ fun PidsScreen(viewModel: PidsViewModel) {
  * the full width in those units, so the board fills the whole window on any aspect
  * ratio — no letterboxing, even on near-square or split-screen devices.
  *
- * Custom display: the fixed 16:9 board is stretched to [customWidth] × [customHeight]
- * of the screen and centred, so black bars always remain on both sides (and around
- * the top/bottom whenever the height is below 100%).
+ * Custom display: the board's display rectangle is sized to [customWidth] ×
+ * [customHeight] of the screen and centred, so black bars always remain. The content
+ * keeps its proportions: height sets one uniform scale for everything, while width
+ * changes the layout width in design units (rows reflow, text is never stretched).
  */
 @Composable
 private fun DesignCanvas(
@@ -130,19 +128,15 @@ private fun DesignCanvas(
             customWidth.coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION)
         val targetHeight = maxHeight.value *
             customHeight.coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION)
+        // One uniform scale from the height; the extra/missing width becomes layout
+        // width, so fonts, images and video keep their aspect ratio.
         val scale = targetHeight / DESIGN_HEIGHT
-        // The canvas is laid out at the target height; graphicsLayer stretches it
-        // horizontally to the independently chosen target width.
-        val widthScale = targetWidth / (DESIGN_WIDTH * scale)
+        val designWidth = targetWidth / scale
 
         CompositionLocalProvider(
             LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
         ) {
-            Box(
-                Modifier
-                    .requiredSize(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)
-                    .graphicsLayer { scaleX = widthScale },
-            ) { content() }
+            Box(Modifier.size(designWidth.dp, DESIGN_HEIGHT.dp)) { content() }
         }
     }
 }
