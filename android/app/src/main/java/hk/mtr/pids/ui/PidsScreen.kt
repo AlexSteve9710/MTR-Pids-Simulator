@@ -5,7 +5,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -26,11 +25,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -198,54 +200,64 @@ private fun StatusBar(ui: PidsUi) {
             .padding(start = 56.dp, end = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Active HKO warning (warnsum), drawn to the left of the weather icon.
-        val warning = rememberAssetImage(ui.warningIconCode?.let { "Weather_icon/$it.png" })
-        if (warning != null) {
-            Image(
-                bitmap = warning,
-                contentDescription = null,
-                modifier = Modifier.padding(end = 14.dp).height(54.dp),
-                contentScale = ContentScale.Fit,
-            )
+        Box(Modifier.weight(0.7f).fillMaxHeight()) {
+            // Left and right groups shrink independently when a narrow custom size
+            // leaves them without enough room; text never wraps.
+            ScaledToFit(alignEnd = false) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Active HKO warning (warnsum), drawn to the left of the weather icon.
+                    val warning = rememberAssetImage(ui.warningIconCode?.let { "Weather_icon/$it.png" })
+                    if (warning != null) {
+                        Image(
+                            bitmap = warning,
+                            contentDescription = null,
+                            modifier = Modifier.padding(end = 14.dp).height(54.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                    }
+
+                    val weather = rememberAssetImage("Weather_icon/${ui.weatherIconCode}.png")
+                    if (weather != null) {
+                        Image(
+                            bitmap = weather,
+                            contentDescription = null,
+                            modifier = Modifier.height(54.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                    }
+
+                    Text(
+                        text = ui.temperature,
+                        modifier = Modifier.padding(start = 18.dp),
+                        fontFamily = PidsFonts.latin,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 56.sp,
+                        color = Color.White,
+                    )
+
+                    Text(
+                        text = ui.status,
+                        modifier = Modifier.padding(start = 32.dp),
+                        fontFamily = PidsFonts.text(ui.language),
+                        fontWeight = PidsFonts.weight(ui.language),
+                        fontSize = 26.sp,
+                        color = PidsColors.statusText,
+                    )
+                }
+            }
         }
 
-        val weather = rememberAssetImage("Weather_icon/${ui.weatherIconCode}.png")
-        if (weather != null) {
-            Image(
-                bitmap = weather,
-                contentDescription = null,
-                modifier = Modifier.height(54.dp),
-                contentScale = ContentScale.Fit,
-            )
+        Box(Modifier.weight(0.3f).fillMaxHeight()) {
+            ScaledToFit(alignEnd = true) {
+                Text(
+                    text = ui.clock,
+                    fontFamily = PidsFonts.latin,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 65.sp,
+                    color = Color.White,
+                )
+            }
         }
-
-        Text(
-            text = ui.temperature,
-            modifier = Modifier.padding(start = 18.dp),
-            fontFamily = PidsFonts.latin,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 56.sp,
-            color = Color.White,
-        )
-
-        Text(
-            text = ui.status,
-            modifier = Modifier.padding(start = 32.dp),
-            fontFamily = PidsFonts.text(ui.language),
-            fontWeight = PidsFonts.weight(ui.language),
-            fontSize = 26.sp,
-            color = PidsColors.statusText,
-        )
-
-        Box(Modifier.weight(1f))
-
-        Text(
-            text = ui.clock,
-            fontFamily = PidsFonts.latin,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 65.sp,
-            color = Color.White,
-        )
     }
 }
 
@@ -292,30 +304,34 @@ private fun TrainRowContent(row: TrainRow, language: String, lineColor: Color) {
             }
         }
 
-        Row(
+        Box(
             modifier = Modifier
                 .weight(300f)
                 .fillMaxHeight()
                 .padding(end = 56.dp),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (!row.arriving) {
-                Text(
-                    text = "${row.minutes} ",
-                    fontFamily = PidsFonts.latin,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 79.sp,
-                    color = foreground,
-                )
+            // Down-only fit: "Arriving" / two-digit minutes stay on one line by
+            // shrinking the whole block uniformly instead of wrapping or clipping.
+            ScaledToFit(alignEnd = true) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (!row.arriving) {
+                        Text(
+                            text = "${row.minutes} ",
+                            fontFamily = PidsFonts.latin,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 79.sp,
+                            color = foreground,
+                        )
+                    }
+                    Text(
+                        text = unitText(row.arriving, language),
+                        fontFamily = PidsFonts.text(language),
+                        fontWeight = PidsFonts.weight(language),
+                        fontSize = 50.sp,
+                        color = foreground,
+                    )
+                }
             }
-            Text(
-                text = unitText(row.arriving, language),
-                fontFamily = PidsFonts.text(language),
-                fontWeight = PidsFonts.weight(language),
-                fontSize = 50.sp,
-                color = foreground,
-            )
         }
     }
 }
@@ -352,3 +368,36 @@ fun unitText(arriving: Boolean, language: String): String = when (language) {
     "SC" -> if (arriving) "即将抵达" else "分钟"
     else -> if (arriving) "即將抵達" else "分鐘"
 }
+
+/**
+ * Down-only fit inside the available box, centred vertically. Lays the content out
+ * at its natural width, then scales it uniformly (never up) if it is too wide, so
+ * text keeps its proportions and never wraps.
+ */
+@Composable
+private fun ScaledToFit(alignEnd: Boolean = false, content: @Composable () -> Unit) {
+    SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
+        val placeable = subcompose(FIT_KEY, content).first().measure(Constraints())
+        val scale = if (placeable.width == 0) {
+            1f
+        } else {
+            minOf(1f, constraints.maxWidth.toFloat() / placeable.width)
+        }
+        val width = (placeable.width * scale).toInt()
+        val height = (placeable.height * scale).toInt()
+        val x = if (alignEnd) constraints.maxWidth - width else 0
+
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placeable.placeWithLayer(
+                x = x,
+                y = (constraints.maxHeight - height) / 2,
+            ) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            }
+        }
+    }
+}
+
+private const val FIT_KEY = "fit"
