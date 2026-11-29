@@ -36,7 +36,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import hk.mtr.pids.data.MAX_CUSTOM_CORNER
 import hk.mtr.pids.data.MAX_CUSTOM_FRACTION
+import hk.mtr.pids.data.MIN_CUSTOM_CORNER
 import hk.mtr.pids.data.MIN_CUSTOM_FRACTION
 import kotlin.math.roundToInt
 
@@ -105,8 +107,12 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 value = draft.customHeight,
                 enabled = !draft.adaptiveDisplay,
             ) { draft = draft.copy(customHeight = it) }
+            CornerSlider(
+                value = draft.customCornerRadius,
+                enabled = !draft.adaptiveDisplay,
+            ) { draft = draft.copy(customCornerRadius = it) }
             Text(
-                "關閉自適應後可獨立調節寬高（內容等比縮放，不會拉伸）；開啟自適應時自訂調節停用。" +
+                "關閉自適應後可獨立調節寬高與圓角（內容等比縮放，不會拉伸）；開啟自適應時自訂調節停用。" +
                     "也可在看板上左右滑動調節寬度、上下滑動調節高度，或雙指縮放同時調節；" +
                     "自訂模式四周會保留黑邊。",
                 modifier = Modifier.padding(start = 54.dp, top = 4.dp, end = 30.dp),
@@ -297,6 +303,29 @@ private fun SizeSlider(
             .fillMaxWidth(),
         enabled = enabled,
         valueRange = MIN_CUSTOM_FRACTION..MAX_CUSTOM_FRACTION,
+    )
+}
+
+@Composable
+private fun CornerSlider(
+    value: Float,
+    enabled: Boolean,
+    onChange: (Float) -> Unit,
+) {
+    Text(
+        "自訂圓角：${value.roundToInt()}",
+        modifier = Modifier.padding(start = 54.dp, top = 10.dp),
+        fontSize = 18.sp,
+        color = if (enabled) Color(0xFF16324A) else Color(0xFF8A9BA8),
+    )
+    Slider(
+        value = value,
+        onValueChange = onChange,
+        modifier = Modifier
+            .padding(start = 38.dp, end = 30.dp)
+            .fillMaxWidth(),
+        enabled = enabled,
+        valueRange = MIN_CUSTOM_CORNER..MAX_CUSTOM_CORNER,
     )
 }
 
