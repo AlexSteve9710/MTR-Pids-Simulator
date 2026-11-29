@@ -67,8 +67,9 @@ data class PidsConfig(
     val specialPromo: String = "NONE",
     /**
      * On by default: the board fills the whole display (no letterboxing). When off,
-     * the board is drawn as a 16:9 canvas stretched to [customWidth] × [customHeight]
-     * of the screen and centred, so black bars always remain around it.
+     * the board's display rectangle is [customWidth] × [customHeight] of the screen,
+     * centred with black bars around it. Content keeps its proportions: height sets
+     * one uniform scale, while width reflows the layout.
      */
     val adaptiveDisplay: Boolean = true,
     val customWidth: Float = DEFAULT_CUSTOM_WIDTH,

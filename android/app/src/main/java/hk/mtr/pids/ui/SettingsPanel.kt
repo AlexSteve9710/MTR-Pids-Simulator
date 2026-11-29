@@ -106,7 +106,7 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 enabled = !draft.adaptiveDisplay,
             ) { draft = draft.copy(customHeight = it) }
             Text(
-                "關閉自適應後可獨立調節寬高；開啟自適應時自訂調節停用。" +
+                "關閉自適應後可獨立調節寬高（內容等比縮放，不會拉伸）；開啟自適應時自訂調節停用。" +
                     "也可在看板上左右滑動調節寬度、上下滑動調節高度，或雙指縮放同時調節；" +
                     "自訂模式四周會保留黑邊。",
                 modifier = Modifier.padding(start = 54.dp, top = 4.dp, end = 30.dp),
