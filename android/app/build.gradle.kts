@@ -13,8 +13,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Keep in step with the release tag: major*10000 + minor*100 + patch.
-        versionCode = 308
-        versionName = "0.3.8"
+        versionCode = 309
+        versionName = "0.3.9"
     }
 
     signingConfigs {
