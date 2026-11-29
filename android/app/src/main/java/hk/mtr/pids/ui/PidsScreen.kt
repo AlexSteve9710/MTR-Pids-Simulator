@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,10 +21,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +35,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hk.mtr.pids.data.MAX_CUSTOM_SCALE
+import hk.mtr.pids.data.MIN_CUSTOM_SCALE
 
 /** The reference board was drawn on a 16:9 1280x720 canvas; everything is laid out
  *  in those units and the whole canvas is scaled to the device, so the layout keeps
@@ -60,28 +65,68 @@ fun PidsScreen(viewModel: PidsViewModel) {
     // Back closes the settings overlay instead of leaving the app.
     BackHandler(enabled = ui.settingsOpen) { viewModel.closeSettings() }
 
-    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-        DesignCanvas {
+    // Swipe left/right or pinch on the board to resize the custom display. Adjusting
+    // the size turns adaptive mode off (see PidsViewModel.setCustomScale).
+    val currentScale = rememberUpdatedState(ui.config.customScale)
+    val resizeGesture = if (!ui.config.adaptiveDisplay && !ui.settingsOpen) {
+        Modifier.pointerInput(Unit) {
+            detectTransformGestures { _, pan, zoom, _ ->
+                val factor = zoom * (1f + pan.x / size.width)
+                val next = currentScale.value * factor
+                viewModel.setCustomScale(next.coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE))
+            }
+        }
+    } else {
+        Modifier
+    }
+
+    Box(
+        Modifier.fillMaxSize().background(Color.Black).then(resizeGesture),
+        contentAlignment = Alignment.Center,
+    ) {
+        DesignCanvas(ui.config.adaptiveDisplay, ui.config.customScale) {
             Board(ui, viewModel)
         }
     }
 }
 
 /**
- * The board is designed on a 720-unit-tall canvas. Everything is scaled by the screen
- * height, and the canvas takes the available width in those units, so the layout fills
- * the display instead of being letterboxed. A thin black frame (a fixed fraction of
- * the height) is kept on all four sides so rounded corners and camera cut-outs never
- * cover the board. Very narrow screens fall back to fitting the whole 16:9 canvas.
+ * The board is designed on a 720-unit-tall canvas.
+ *
+ * Adaptive display: everything is scaled by the screen height, and the canvas takes
+ * the available width in those units, so the layout fills the display instead of
+ * being letterboxed. A thin black frame (a fixed fraction of the height) is kept on
+ * all four sides so rounded corners and camera cut-outs never cover the board.
+ * Very narrow screens fall back to fitting the whole 16:9 canvas.
+ *
+ * Custom display: the board is drawn as the fixed 16:9 design canvas, scaled to
+ * [customScale] of the largest size that fits, and centred. Because it never fills
+ * the available width, black bars remain on the left and right at every size.
  */
 @Composable
-private fun DesignCanvas(content: @Composable () -> Unit) {
+private fun DesignCanvas(
+    adaptiveDisplay: Boolean,
+    customScale: Float,
+    content: @Composable () -> Unit,
+) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val base = LocalDensity.current
         val inset = maxHeight.value * EDGE_MARGIN_FRACTION
         val usableWidth = (maxWidth.value - 2 * inset).coerceAtLeast(1f)
         val usableHeight = (maxHeight.value - 2 * inset).coerceAtLeast(1f)
         val scaleByHeight = usableHeight / DESIGN_HEIGHT
+
+        if (!adaptiveDisplay) {
+            val fitScale = minOf(usableWidth / DESIGN_WIDTH, usableHeight / DESIGN_HEIGHT)
+            val scale = fitScale * customScale.coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE)
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
+            ) {
+                Box(Modifier.size(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)) { content() }
+            }
+            return@BoxWithConstraints
+        }
+
         val designWidth = usableWidth / scaleByHeight
 
         if (designWidth < MIN_DESIGN_WIDTH) {

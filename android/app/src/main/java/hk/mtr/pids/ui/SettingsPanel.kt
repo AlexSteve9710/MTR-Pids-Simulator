@@ -23,6 +23,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import hk.mtr.pids.data.MAX_CUSTOM_SCALE
+import hk.mtr.pids.data.MIN_CUSTOM_SCALE
+import kotlin.math.roundToInt
 
 private val PROMOS = listOf(
     "正常輪播" to "NONE",
@@ -84,6 +88,33 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
                 "顯示設定",
                 modifier = Modifier.padding(top = 4.dp),
                 fontSize = 17.sp,
+                color = Color(0xFF526779),
+            )
+
+            Toggle("自適應顯示（鋪滿畫面，無黑邊）", draft.adaptiveDisplay) {
+                draft = draft.copy(adaptiveDisplay = it)
+            }
+            Text(
+                "自訂顯示大小：${(draft.customScale * 100).roundToInt()}%" +
+                    if (draft.adaptiveDisplay) "（關閉自適應後可調節）" else "",
+                modifier = Modifier.padding(start = 54.dp, top = 8.dp),
+                fontSize = 18.sp,
+                color = if (draft.adaptiveDisplay) Color(0xFF8A9BA8) else Color(0xFF16324A),
+            )
+            Slider(
+                value = draft.customScale,
+                onValueChange = { draft = draft.copy(customScale = it) },
+                modifier = Modifier
+                    .padding(start = 38.dp, end = 30.dp)
+                    .fillMaxWidth(),
+                enabled = !draft.adaptiveDisplay,
+                valueRange = MIN_CUSTOM_SCALE..MAX_CUSTOM_SCALE,
+            )
+            Text(
+                "關閉自適應後，也可在看板上左右滑動或雙指縮放來調節大小；" +
+                    "自訂模式兩側會保留黑邊。",
+                modifier = Modifier.padding(start = 54.dp, top = 2.dp, end = 30.dp),
+                fontSize = 15.sp,
                 color = Color(0xFF526779),
             )
 
