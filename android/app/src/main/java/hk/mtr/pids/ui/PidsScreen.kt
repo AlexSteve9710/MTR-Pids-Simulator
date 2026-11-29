@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,7 +38,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hk.mtr.pids.data.MAX_CUSTOM_CORNER
 import hk.mtr.pids.data.MAX_CUSTOM_FRACTION
+import hk.mtr.pids.data.MIN_CUSTOM_CORNER
 import hk.mtr.pids.data.MIN_CUSTOM_FRACTION
 import kotlin.math.abs
 
@@ -87,7 +90,12 @@ fun PidsScreen(viewModel: PidsViewModel) {
         Modifier.fillMaxSize().background(Color.Black).then(resizeGesture),
         contentAlignment = Alignment.Center,
     ) {
-        DesignCanvas(ui.config.adaptiveDisplay, ui.config.customWidth, ui.config.customHeight) {
+        DesignCanvas(
+            ui.config.adaptiveDisplay,
+            ui.config.customWidth,
+            ui.config.customHeight,
+            ui.config.customCornerRadius,
+        ) {
             Board(ui, viewModel)
         }
     }
@@ -104,12 +112,14 @@ fun PidsScreen(viewModel: PidsViewModel) {
  * [customHeight] of the screen and centred, so black bars always remain. The content
  * keeps its proportions: height sets one uniform scale for everything, while width
  * changes the layout width in design units (rows reflow, text is never stretched).
+ * [customCornerRadius] rounds the rectangle's corners.
  */
 @Composable
 private fun DesignCanvas(
     adaptiveDisplay: Boolean,
     customWidth: Float,
     customHeight: Float,
+    customCornerRadius: Float,
     content: @Composable () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -138,7 +148,15 @@ private fun DesignCanvas(
         CompositionLocalProvider(
             LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
         ) {
-            Box(Modifier.size(designWidth.dp, DESIGN_HEIGHT.dp)) { content() }
+            Box(
+                Modifier
+                    .size(designWidth.dp, DESIGN_HEIGHT.dp)
+                    .clip(
+                        RoundedCornerShape(
+                            customCornerRadius.coerceIn(MIN_CUSTOM_CORNER, MAX_CUSTOM_CORNER).dp,
+                        ),
+                    ),
+            ) { content() }
         }
     }
 }

@@ -32,6 +32,8 @@ class SettingsStore(context: Context) {
                     .toFloat().coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION),
                 customHeight = json.optDouble("customHeight", legacyScale.toDouble())
                     .toFloat().coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION),
+                customCornerRadius = json.optDouble("customCornerRadius", DEFAULT_CUSTOM_CORNER.toDouble())
+                    .toFloat().coerceIn(MIN_CUSTOM_CORNER, MAX_CUSTOM_CORNER),
             )
         }.getOrDefault(PidsConfig())
     }
@@ -53,6 +55,7 @@ class SettingsStore(context: Context) {
             put("adaptiveDisplay", config.adaptiveDisplay)
             put("customWidth", config.customWidth.toDouble())
             put("customHeight", config.customHeight.toDouble())
+            put("customCornerRadius", config.customCornerRadius.toDouble())
         }
         prefs.edit().putString(KEY, json.toString()).apply()
     }

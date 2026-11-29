@@ -52,6 +52,11 @@ const val MAX_CUSTOM_FRACTION = 0.95f
 const val DEFAULT_CUSTOM_WIDTH = 0.9f
 const val DEFAULT_CUSTOM_HEIGHT = 0.9f
 
+/** Custom display corner radius, in design units (scaled with the board). */
+const val MIN_CUSTOM_CORNER = 0f
+const val MAX_CUSTOM_CORNER = 64f
+const val DEFAULT_CUSTOM_CORNER = 28f
+
 data class PidsConfig(
     val lineCode: String = "TWL",
     val stationCode: String = "TSW",
@@ -74,6 +79,8 @@ data class PidsConfig(
     val adaptiveDisplay: Boolean = true,
     val customWidth: Float = DEFAULT_CUSTOM_WIDTH,
     val customHeight: Float = DEFAULT_CUSTOM_HEIGHT,
+    /** Rounded corners for the custom display rectangle, in design units. */
+    val customCornerRadius: Float = DEFAULT_CUSTOM_CORNER,
 ) {
     val isNormalPromotion: Boolean get() = specialPromo.isBlank() || specialPromo.equals("NONE", true)
 
