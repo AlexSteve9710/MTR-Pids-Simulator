@@ -12,6 +12,8 @@ class SettingsStore(context: Context) {
         val raw = prefs.getString(KEY, null) ?: return PidsConfig()
         return runCatching {
             val json = JSONObject(raw)
+            // v0.3.7 stored one uniform customScale; reuse it for both axes.
+            val legacyScale = json.optDouble("customScale", DEFAULT_CUSTOM_WIDTH.toDouble()).toFloat()
             PidsConfig(
                 lineCode = json.optString("lineCode", "TWL"),
                 stationCode = json.optString("stationCode", "TSW"),
@@ -26,8 +28,10 @@ class SettingsStore(context: Context) {
                 useLiveWeather = json.optBoolean("useLiveWeather", true),
                 specialPromo = json.optString("specialPromo", "NONE"),
                 adaptiveDisplay = json.optBoolean("adaptiveDisplay", true),
-                customScale = json.optDouble("customScale", DEFAULT_CUSTOM_SCALE.toDouble())
-                    .toFloat().coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE),
+                customWidth = json.optDouble("customWidth", legacyScale.toDouble())
+                    .toFloat().coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION),
+                customHeight = json.optDouble("customHeight", legacyScale.toDouble())
+                    .toFloat().coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION),
             )
         }.getOrDefault(PidsConfig())
     }
@@ -47,7 +51,8 @@ class SettingsStore(context: Context) {
             put("useLiveWeather", config.useLiveWeather)
             put("specialPromo", config.specialPromo)
             put("adaptiveDisplay", config.adaptiveDisplay)
-            put("customScale", config.customScale.toDouble())
+            put("customWidth", config.customWidth.toDouble())
+            put("customHeight", config.customHeight.toDouble())
         }
         prefs.edit().putString(KEY, json.toString()).apply()
     }

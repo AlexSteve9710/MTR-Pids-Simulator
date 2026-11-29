@@ -8,8 +8,8 @@ import hk.mtr.pids.data.AdItem
 import hk.mtr.pids.data.AdRepository
 import hk.mtr.pids.data.HkoWeatherClient
 import hk.mtr.pids.data.LineInfo
-import hk.mtr.pids.data.MAX_CUSTOM_SCALE
-import hk.mtr.pids.data.MIN_CUSTOM_SCALE
+import hk.mtr.pids.data.MAX_CUSTOM_FRACTION
+import hk.mtr.pids.data.MIN_CUSTOM_FRACTION
 import hk.mtr.pids.data.PaxCar
 import hk.mtr.pids.data.PidsConfig
 import hk.mtr.pids.data.PromoKind
@@ -147,14 +147,15 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Live update from the resize gesture (swipe / pinch on the board). Adjusting the
-     * size always means custom display, so adaptive mode is switched off; the value is
-     * persisted after the gesture settles instead of on every frame.
+     * Live update from the resize gesture (swipe / pinch on the board). Width and
+     * height are independent; adjusting either means custom display, so adaptive
+     * mode is switched off. The value is persisted once the gesture settles.
      */
-    fun setCustomScale(fraction: Float) {
-        val clamped = fraction.coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE)
-        if (!config.adaptiveDisplay && config.customScale == clamped) return
-        config = config.copy(adaptiveDisplay = false, customScale = clamped)
+    fun setCustomSize(widthFraction: Float, heightFraction: Float) {
+        val width = widthFraction.coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION)
+        val height = heightFraction.coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION)
+        if (!config.adaptiveDisplay && config.customWidth == width && config.customHeight == height) return
+        config = config.copy(adaptiveDisplay = false, customWidth = width, customHeight = height)
         publish()
         saveJob?.cancel()
         saveJob = viewModelScope.launch {

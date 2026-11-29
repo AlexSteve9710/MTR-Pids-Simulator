@@ -46,10 +46,11 @@ enum class PromoKind { NONE, PASSENGER_LOAD, VIDEO, IMAGE, WELCOME, MESSAGE, HUH
 
 data class PaxCar(val number: Int, val level: Char, val firstClass: Boolean)
 
-/** Custom display size range, as a fraction of the largest 16:9 board that fits. */
-const val MIN_CUSTOM_SCALE = 0.5f
-const val MAX_CUSTOM_SCALE = 0.95f
-const val DEFAULT_CUSTOM_SCALE = 0.9f
+/** Custom display size range, as a fraction of the screen width / height. */
+const val MIN_CUSTOM_FRACTION = 0.5f
+const val MAX_CUSTOM_FRACTION = 0.95f
+const val DEFAULT_CUSTOM_WIDTH = 0.9f
+const val DEFAULT_CUSTOM_HEIGHT = 0.9f
 
 data class PidsConfig(
     val lineCode: String = "TWL",
@@ -65,12 +66,13 @@ data class PidsConfig(
     val useLiveWeather: Boolean = true,
     val specialPromo: String = "NONE",
     /**
-     * On by default: the board fills the display width (letterbox-free). When off,
-     * the board is drawn as a 16:9 canvas at [customScale] of the largest fitting
-     * size, centred, so black bars always remain on the left and right.
+     * On by default: the board fills the whole display (no letterboxing). When off,
+     * the board is drawn as a 16:9 canvas stretched to [customWidth] × [customHeight]
+     * of the screen and centred, so black bars always remain around it.
      */
     val adaptiveDisplay: Boolean = true,
-    val customScale: Float = DEFAULT_CUSTOM_SCALE,
+    val customWidth: Float = DEFAULT_CUSTOM_WIDTH,
+    val customHeight: Float = DEFAULT_CUSTOM_HEIGHT,
 ) {
     val isNormalPromotion: Boolean get() = specialPromo.isBlank() || specialPromo.equals("NONE", true)
 
