@@ -8,6 +8,8 @@ import hk.mtr.pids.data.AdItem
 import hk.mtr.pids.data.AdRepository
 import hk.mtr.pids.data.HkoWeatherClient
 import hk.mtr.pids.data.LineInfo
+import hk.mtr.pids.data.MAX_CUSTOM_SCALE
+import hk.mtr.pids.data.MIN_CUSTOM_SCALE
 import hk.mtr.pids.data.PaxCar
 import hk.mtr.pids.data.PidsConfig
 import hk.mtr.pids.data.PromoKind
@@ -110,6 +112,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     private var promoIndex: Int = 0
     private var promo: PromoView = PromoView.None
     private var promoJob: Job? = null
+    private var saveJob: Job? = null
 
     private val clockFormat = SimpleDateFormat("HH:mm", Locale.US)
 
@@ -141,6 +144,23 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
     fun openSettings() {
         settingsOpen = true
         publish()
+    }
+
+    /**
+     * Live update from the resize gesture (swipe / pinch on the board). Adjusting the
+     * size always means custom display, so adaptive mode is switched off; the value is
+     * persisted after the gesture settles instead of on every frame.
+     */
+    fun setCustomScale(fraction: Float) {
+        val clamped = fraction.coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE)
+        if (!config.adaptiveDisplay && config.customScale == clamped) return
+        config = config.copy(adaptiveDisplay = false, customScale = clamped)
+        publish()
+        saveJob?.cancel()
+        saveJob = viewModelScope.launch {
+            delay(SAVE_DEBOUNCE_MS)
+            settings.save(config)
+        }
     }
 
     fun closeSettings() {
@@ -490,6 +510,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         const val IMAGE_AD_MS = 10_000L
         const val VIDEO_FALLBACK_MS = 10 * 60_000L
         const val WEATHER_INTERVAL_MS = 10 * 60_000L
+        const val SAVE_DEBOUNCE_MS = 400L
         const val SIMULATED_TEMPERATURE = 26
         const val DEFAULT_WEATHER_ICON = "50"
 

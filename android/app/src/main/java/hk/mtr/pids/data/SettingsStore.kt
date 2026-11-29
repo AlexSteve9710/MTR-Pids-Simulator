@@ -25,6 +25,9 @@ class SettingsStore(context: Context) {
                 weatherIcon = json.optString("weatherIcon", "50"),
                 useLiveWeather = json.optBoolean("useLiveWeather", true),
                 specialPromo = json.optString("specialPromo", "NONE"),
+                adaptiveDisplay = json.optBoolean("adaptiveDisplay", true),
+                customScale = json.optDouble("customScale", DEFAULT_CUSTOM_SCALE.toDouble())
+                    .toFloat().coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE),
             )
         }.getOrDefault(PidsConfig())
     }
@@ -43,6 +46,8 @@ class SettingsStore(context: Context) {
             put("weatherIcon", config.weatherIcon)
             put("useLiveWeather", config.useLiveWeather)
             put("specialPromo", config.specialPromo)
+            put("adaptiveDisplay", config.adaptiveDisplay)
+            put("customScale", config.customScale.toDouble())
         }
         prefs.edit().putString(KEY, json.toString()).apply()
     }
