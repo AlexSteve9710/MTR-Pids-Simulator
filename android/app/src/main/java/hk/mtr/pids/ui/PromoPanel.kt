@@ -175,20 +175,24 @@ private fun PaxLoadPanel(cars: List<PaxCar>, variant: String) {
         modifier = Modifier.fillMaxSize().background(Color.White).padding(top = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = paxHeader(variant),
-            fontFamily = PidsFonts.text(variant),
-            fontSize = 96.sp,
-            color = PidsColors.promoText,
-        )
-        Text(
-            text = "Please go to Cars with spacious space",
-            modifier = Modifier.padding(top = 4.dp),
-            fontFamily = PidsFonts.latin,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 56.sp,
-            color = PidsColors.promoText,
-        )
+        ScaledToWidth(Modifier.fillMaxWidth().padding(horizontal = 40.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = paxHeader(variant),
+                    fontFamily = PidsFonts.text(variant),
+                    fontSize = 96.sp,
+                    color = PidsColors.promoText,
+                )
+                Text(
+                    text = "Please go to Cars with spacious space",
+                    modifier = Modifier.padding(top = 4.dp),
+                    fontFamily = PidsFonts.latin,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 56.sp,
+                    color = PidsColors.promoText,
+                )
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -246,6 +250,36 @@ private fun ScaledToFit(content: @Composable () -> Unit) {
 
 private const val FIT_CONTENT_KEY = "fit"
 
+/**
+ * Down-only horizontal fit: lays the content out at its natural width and scales it
+ * (uniformly) so it fits the available width. Keeps the large promo headings intact
+ * on narrow adaptive layouts instead of clipping them at the screen edges.
+ */
+@Composable
+private fun ScaledToWidth(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    SubcomposeLayout(modifier) { constraints ->
+        val placeable = subcompose(FIT_WIDTH_CONTENT_KEY, content).first().measure(Constraints())
+
+        val width = placeable.width
+        val scale = if (width == 0) 1f else minOf(1f, constraints.maxWidth.toFloat() / width)
+        val scaledWidth = (width * scale).toInt()
+        val scaledHeight = (placeable.height * scale).toInt()
+
+        layout(constraints.maxWidth, scaledHeight) {
+            placeable.placeWithLayer(
+                x = (constraints.maxWidth - scaledWidth) / 2,
+                y = 0,
+            ) {
+                scaleX = scale
+                scaleY = scale
+                transformOrigin = TransformOrigin(0f, 0f)
+            }
+        }
+    }
+}
+
+private const val FIT_WIDTH_CONTENT_KEY = "fit-width"
+
 @Composable
 private fun PaxCarItem(car: PaxCar, variant: String) {
     val head = car.number == 1
@@ -302,20 +336,24 @@ private fun WelcomePanel(variant: String) {
             )
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = if (variant == "SC") "欢迎乘搭港铁" else "歡迎乘搭港鐵",
-                fontFamily = PidsFonts.text(variant),
-                fontSize = 137.sp,
-                color = PidsColors.promoText,
-            )
-            Text(
-                text = "Welcome to the MTR",
-                modifier = Modifier.padding(top = 6.dp),
-                fontFamily = PidsFonts.latin,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 101.sp,
-                color = PidsColors.promoText,
-            )
+            ScaledToWidth(Modifier.fillMaxWidth().padding(horizontal = 40.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = if (variant == "SC") "欢迎乘搭港铁" else "歡迎乘搭港鐵",
+                        fontFamily = PidsFonts.text(variant),
+                        fontSize = 137.sp,
+                        color = PidsColors.promoText,
+                    )
+                    Text(
+                        text = "Welcome to the MTR",
+                        modifier = Modifier.padding(top = 6.dp),
+                        fontFamily = PidsFonts.latin,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 101.sp,
+                        color = PidsColors.promoText,
+                    )
+                }
+            }
         }
     }
 }
@@ -327,22 +365,26 @@ private fun MessagePanel(zh: String, en: String, variant: String) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = zh,
-            fontFamily = PidsFonts.text(variant),
-            fontSize = 74.sp,
-            color = PidsColors.promoText,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = en,
-            modifier = Modifier.padding(top = 12.dp),
-            fontFamily = PidsFonts.latin,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 52.sp,
-            color = PidsColors.promoText,
-            textAlign = TextAlign.Center,
-        )
+        ScaledToWidth(Modifier.fillMaxWidth()) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = zh,
+                    fontFamily = PidsFonts.text(variant),
+                    fontSize = 74.sp,
+                    color = PidsColors.promoText,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = en,
+                    modifier = Modifier.padding(top = 12.dp),
+                    fontFamily = PidsFonts.latin,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 52.sp,
+                    color = PidsColors.promoText,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
 }
 

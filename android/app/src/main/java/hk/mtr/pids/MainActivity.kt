@@ -1,5 +1,6 @@
 package hk.mtr.pids
 
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -21,6 +22,14 @@ class MainActivity : ComponentActivity() {
         // Immersive kiosk-style display: no status or navigation bars, screen stays on.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // Draw into camera cut-outs too, so no reserved black strip appears in
+            // adaptive mode on notched devices.
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         hideSystemBars()
 
         setContent {

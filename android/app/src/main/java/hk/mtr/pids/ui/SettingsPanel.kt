@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -36,8 +36,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import hk.mtr.pids.data.MAX_CUSTOM_SCALE
-import hk.mtr.pids.data.MIN_CUSTOM_SCALE
+import hk.mtr.pids.data.MAX_CUSTOM_FRACTION
+import hk.mtr.pids.data.MIN_CUSTOM_FRACTION
 import kotlin.math.roundToInt
 
 private val PROMOS = listOf(
@@ -77,7 +77,8 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
     ) {
         Column(
             modifier = Modifier
-                .width(820.dp)
+                .widthIn(max = 820.dp)
+                .fillMaxWidth(0.92f)
                 .heightIn(max = 680.dp)
                 .background(Color.White, RoundedCornerShape(14.dp))
                 .padding(horizontal = 30.dp, vertical = 26.dp)
@@ -94,26 +95,21 @@ fun SettingsPanel(ui: PidsUi, viewModel: PidsViewModel) {
             Toggle("自適應顯示（鋪滿畫面，無黑邊）", draft.adaptiveDisplay) {
                 draft = draft.copy(adaptiveDisplay = it)
             }
-            Text(
-                "自訂顯示大小：${(draft.customScale * 100).roundToInt()}%" +
-                    if (draft.adaptiveDisplay) "（關閉自適應後可調節）" else "",
-                modifier = Modifier.padding(start = 54.dp, top = 8.dp),
-                fontSize = 18.sp,
-                color = if (draft.adaptiveDisplay) Color(0xFF8A9BA8) else Color(0xFF16324A),
-            )
-            Slider(
-                value = draft.customScale,
-                onValueChange = { draft = draft.copy(customScale = it) },
-                modifier = Modifier
-                    .padding(start = 38.dp, end = 30.dp)
-                    .fillMaxWidth(),
+            SizeSlider(
+                label = "自訂顯示寬度",
+                value = draft.customWidth,
                 enabled = !draft.adaptiveDisplay,
-                valueRange = MIN_CUSTOM_SCALE..MAX_CUSTOM_SCALE,
-            )
+            ) { draft = draft.copy(customWidth = it) }
+            SizeSlider(
+                label = "自訂顯示高度",
+                value = draft.customHeight,
+                enabled = !draft.adaptiveDisplay,
+            ) { draft = draft.copy(customHeight = it) }
             Text(
-                "關閉自適應後，也可在看板上左右滑動或雙指縮放來調節大小；" +
-                    "自訂模式兩側會保留黑邊。",
-                modifier = Modifier.padding(start = 54.dp, top = 2.dp, end = 30.dp),
+                "關閉自適應後可獨立調節寬高；開啟自適應時自訂調節停用。" +
+                    "也可在看板上左右滑動調節寬度、上下滑動調節高度，或雙指縮放同時調節；" +
+                    "自訂模式四周會保留黑邊。",
+                modifier = Modifier.padding(start = 54.dp, top = 4.dp, end = 30.dp),
                 fontSize = 15.sp,
                 color = Color(0xFF526779),
             )
@@ -278,6 +274,30 @@ private fun Toggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit)
         Checkbox(checked = checked, onCheckedChange = onChange)
         Text(label, modifier = Modifier.padding(start = 6.dp), fontSize = 20.sp, color = Color(0xFF16324A))
     }
+}
+
+@Composable
+private fun SizeSlider(
+    label: String,
+    value: Float,
+    enabled: Boolean,
+    onChange: (Float) -> Unit,
+) {
+    Text(
+        "$label：${(value * 100).roundToInt()}%",
+        modifier = Modifier.padding(start = 54.dp, top = 10.dp),
+        fontSize = 18.sp,
+        color = if (enabled) Color(0xFF16324A) else Color(0xFF8A9BA8),
+    )
+    Slider(
+        value = value,
+        onValueChange = onChange,
+        modifier = Modifier
+            .padding(start = 38.dp, end = 30.dp)
+            .fillMaxWidth(),
+        enabled = enabled,
+        valueRange = MIN_CUSTOM_FRACTION..MAX_CUSTOM_FRACTION,
+    )
 }
 
 @Composable

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -35,23 +37,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import hk.mtr.pids.data.MAX_CUSTOM_SCALE
-import hk.mtr.pids.data.MIN_CUSTOM_SCALE
+import hk.mtr.pids.data.MAX_CUSTOM_FRACTION
+import hk.mtr.pids.data.MIN_CUSTOM_FRACTION
+import kotlin.math.abs
 
 /** The reference board was drawn on a 16:9 1280x720 canvas; everything is laid out
- *  in those units and the whole canvas is scaled to the device, so the layout keeps
- *  its proportions on any tablet. */
+ *  in those units and scaled to the device. */
 private const val DESIGN_WIDTH = 1280f
 private const val DESIGN_HEIGHT = 720f
-
-/** Below this width (in design units) the board falls back to letterboxing. */
-private const val MIN_DESIGN_WIDTH = 900f
-
-/**
- * Black frame kept around the board, as a fraction of the screen height (≈27 px on a
- * 1080 px-high phone). Rounded corners and camera cut-outs sit in this margin.
- */
-private const val EDGE_MARGIN_FRACTION = 0.025f
 
 private const val STATUS_HEIGHT = 108f
 private const val CONTENT_HEIGHT = 612f
@@ -65,15 +58,26 @@ fun PidsScreen(viewModel: PidsViewModel) {
     // Back closes the settings overlay instead of leaving the app.
     BackHandler(enabled = ui.settingsOpen) { viewModel.closeSettings() }
 
-    // Swipe left/right or pinch on the board to resize the custom display. Adjusting
-    // the size turns adaptive mode off (see PidsViewModel.setCustomScale).
-    val currentScale = rememberUpdatedState(ui.config.customScale)
+    // Swipe horizontally for the custom width, vertically for the custom height;
+    // pinch scales both. Adjusting the size turns adaptive mode off (see
+    // PidsViewModel.setCustomSize).
+    val currentSize = rememberUpdatedState(ui.config.customWidth to ui.config.customHeight)
     val resizeGesture = if (!ui.config.adaptiveDisplay && !ui.settingsOpen) {
         Modifier.pointerInput(Unit) {
             detectTransformGestures { _, pan, zoom, _ ->
-                val factor = zoom * (1f + pan.x / size.width)
-                val next = currentScale.value * factor
-                viewModel.setCustomScale(next.coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE))
+                val (width, height) = currentSize.value
+                // A one-finger drag resizes the dominant axis; a pinch scales both.
+                val widthPan = if (zoom == 1f && abs(pan.x) >= abs(pan.y)) {
+                    1f + pan.x / size.width
+                } else {
+                    1f
+                }
+                val heightPan = if (zoom == 1f && abs(pan.y) > abs(pan.x)) {
+                    1f + pan.y / size.height
+                } else {
+                    1f
+                }
+                viewModel.setCustomSize(width * zoom * widthPan, height * zoom * heightPan)
             }
         }
     } else {
@@ -84,7 +88,7 @@ fun PidsScreen(viewModel: PidsViewModel) {
         Modifier.fillMaxSize().background(Color.Black).then(resizeGesture),
         contentAlignment = Alignment.Center,
     ) {
-        DesignCanvas(ui.config.adaptiveDisplay, ui.config.customScale) {
+        DesignCanvas(ui.config.adaptiveDisplay, ui.config.customWidth, ui.config.customHeight) {
             Board(ui, viewModel)
         }
     }
@@ -93,56 +97,52 @@ fun PidsScreen(viewModel: PidsViewModel) {
 /**
  * The board is designed on a 720-unit-tall canvas.
  *
- * Adaptive display: everything is scaled by the screen height, and the canvas takes
- * the available width in those units, so the layout fills the display instead of
- * being letterboxed. A thin black frame (a fixed fraction of the height) is kept on
- * all four sides so rounded corners and camera cut-outs never cover the board.
- * Very narrow screens fall back to fitting the whole 16:9 canvas.
+ * Adaptive display: everything is scaled by the screen height and the canvas takes
+ * the full width in those units, so the board fills the whole window on any aspect
+ * ratio — no letterboxing, even on near-square or split-screen devices.
  *
- * Custom display: the board is drawn as the fixed 16:9 design canvas, scaled to
- * [customScale] of the largest size that fits, and centred. Because it never fills
- * the available width, black bars remain on the left and right at every size.
+ * Custom display: the fixed 16:9 board is stretched to [customWidth] × [customHeight]
+ * of the screen and centred, so black bars always remain on both sides (and around
+ * the top/bottom whenever the height is below 100%).
  */
 @Composable
 private fun DesignCanvas(
     adaptiveDisplay: Boolean,
-    customScale: Float,
+    customWidth: Float,
+    customHeight: Float,
     content: @Composable () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val base = LocalDensity.current
-        val inset = maxHeight.value * EDGE_MARGIN_FRACTION
-        val usableWidth = (maxWidth.value - 2 * inset).coerceAtLeast(1f)
-        val usableHeight = (maxHeight.value - 2 * inset).coerceAtLeast(1f)
-        val scaleByHeight = usableHeight / DESIGN_HEIGHT
 
-        if (!adaptiveDisplay) {
-            val fitScale = minOf(usableWidth / DESIGN_WIDTH, usableHeight / DESIGN_HEIGHT)
-            val scale = fitScale * customScale.coerceIn(MIN_CUSTOM_SCALE, MAX_CUSTOM_SCALE)
+        if (adaptiveDisplay) {
+            val scale = maxHeight.value / DESIGN_HEIGHT
+            val designWidth = maxWidth.value / scale
             CompositionLocalProvider(
                 LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
             ) {
-                Box(Modifier.size(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)) { content() }
+                Box(Modifier.size(designWidth.dp, DESIGN_HEIGHT.dp)) { content() }
             }
             return@BoxWithConstraints
         }
 
-        val designWidth = usableWidth / scaleByHeight
+        val targetWidth = maxWidth.value *
+            customWidth.coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION)
+        val targetHeight = maxHeight.value *
+            customHeight.coerceIn(MIN_CUSTOM_FRACTION, MAX_CUSTOM_FRACTION)
+        val scale = targetHeight / DESIGN_HEIGHT
+        // The canvas is laid out at the target height; graphicsLayer stretches it
+        // horizontally to the independently chosen target width.
+        val widthScale = targetWidth / (DESIGN_WIDTH * scale)
 
-        if (designWidth < MIN_DESIGN_WIDTH) {
-            // Too narrow for the wide layout: fit the whole 16:9 canvas instead.
-            val scale = minOf(usableWidth / DESIGN_WIDTH, scaleByHeight)
-            CompositionLocalProvider(
-                LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
-            ) {
-                Box(Modifier.size(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)) { content() }
-            }
-        } else {
-            CompositionLocalProvider(
-                LocalDensity provides Density(density = base.density * scaleByHeight, fontScale = 1f),
-            ) {
-                Box(Modifier.size(designWidth.dp, DESIGN_HEIGHT.dp)) { content() }
-            }
+        CompositionLocalProvider(
+            LocalDensity provides Density(density = base.density * scale, fontScale = 1f),
+        ) {
+            Box(
+                Modifier
+                    .requiredSize(DESIGN_WIDTH.dp, DESIGN_HEIGHT.dp)
+                    .graphicsLayer { scaleX = widthScale },
+            ) { content() }
         }
     }
 }
