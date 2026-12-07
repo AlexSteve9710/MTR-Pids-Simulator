@@ -63,10 +63,23 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/MTR.PIDS-$TAG-android.apk"
 
+      - name: Build no-video APK
+        working-directory: android
+        run: |
+          set -e
+          asset=app/src/main/assets/ads/sample-ad.mp4
+          mv "$asset" /tmp/sample-ad.mp4
+          trap 'mv /tmp/sample-ad.mp4 "$asset"' EXIT
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "../dist/-novideo-MTR.PIDS-$TAG-android.apk"
+          mv /tmp/sample-ad.mp4 "$asset"
+          trap - EXIT
+
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: dist/MTR.PIDS-*-android.apk
+          path: dist/*.apk
           if-no-files-found: error
 
   release:
@@ -82,7 +95,7 @@ jobs:
           merge-multiple: true
 
       - name: Checksums
-        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Publish release
         env:
