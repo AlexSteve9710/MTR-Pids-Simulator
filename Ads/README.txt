@@ -17,5 +17,6 @@ The rotation can be turned off from the Settings panel ("Show advertisements").
 If this folder contains no supported media, the display shows the four-train
 board instead of the advertisement panel.
 
-sample-ad.mp4 is a short demo clip generated from 2.jpg. Replace or delete it
+sample-ad.mp4 is a short demo clip (aerial MTR footage), re-encoded to
+1600x670 H.264 with the original letterbox bars removed. Replace or delete it
 as needed.

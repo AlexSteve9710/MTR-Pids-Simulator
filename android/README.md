@@ -85,7 +85,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n hk.mtr.pids/.MainActivity
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`（约 22.7 MB，其中 GenKi 明體 13 MB）。
+产物：`app/build/outputs/apk/debug/app-debug.apk`（约 44 MB，其中广告视频约 24 MB、GenKi 明體
+13 MB）；release APK 约 41 MB（压缩前的旧素材版本约 75 MB）。
 用 Android Studio 打开 `android/` 目录同样可以，它会自动生成 Gradle wrapper。
 
 ## 已验证（模拟器 API 37，2400×1080 横屏）
