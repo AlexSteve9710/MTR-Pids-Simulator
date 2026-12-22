@@ -445,6 +445,15 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * On the PIDS board a two-character Chinese station name has a visible gap
+     * between its characters (about two spaces wide); longer names are shown as-is.
+     */
+    private fun destinationName(code: String): String {
+        val name = catalog.stationName(code, displayLanguage)
+        return if (displayLanguage != "EN" && name.length == 2) "${name[0]}  ${name[1]}" else name
+    }
+
     // ------------------------------------------------------------------ publish
 
     private fun publish() {
@@ -454,7 +463,7 @@ class PidsViewModel(app: Application) : AndroidViewModel(app) {
         val rows = rawTrains.mapIndexed { index, train ->
             val minutes = max(0, ceil((train.arrivalAt - now) / 60_000.0).toInt())
             TrainRow(
-                destination = catalog.stationName(train.destinationCode, displayLanguage),
+                destination = destinationName(train.destinationCode),
                 badge = if (train.platform.isBlank() || train.platform == "-") train.sequence else train.platform,
                 minutes = minutes,
                 arriving = minutes <= 1,

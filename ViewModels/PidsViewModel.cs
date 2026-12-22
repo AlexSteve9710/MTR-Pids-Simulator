@@ -546,9 +546,17 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
         foreach (var train in Trains)
         {
             train.Language = _displayLanguage;
-            train.DestinationDisplay = _catalog.DestinationName(train.DestinationCode, _displayLanguage);
+            train.DestinationDisplay = FormatDestinationName(
+                _catalog.DestinationName(train.DestinationCode, _displayLanguage), _displayLanguage);
         }
     }
+
+    /// <summary>
+    /// On the PIDS board a two-character Chinese station name has a visible gap
+    /// between its characters (about two spaces wide); longer names are shown as-is.
+    /// </summary>
+    private static string FormatDestinationName(string name, string language)
+        => language != "EN" && name.Length == 2 ? $"{name[0]}  {name[1]}" : name;
 
     private void NotifyLanguageProperties()
     {
