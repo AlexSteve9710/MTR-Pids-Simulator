@@ -29,8 +29,8 @@
 前往 [最新版本](https://github.com/AlexSteve9710/MTR-Pids-Simulator/releases/latest) 下載：
 
 - **Windows**：`MTR.PIDS-...-win-x64.zip`，解壓後執行 `MTR.PIDS.exe`（免安裝 .NET）
-- **Android（含示範影片）**：`MTR.PIDS-...-android.apk`，約 41 MB
-- **Android（不含影片）**：`-novideo-MTR.PIDS-...-android.apk`，約 17 MB
+- **Android（含示範影片）**：`MTR.PIDS-...-android.apk`，約 37 MB
+- **Android（不含影片）**：`-novideo-MTR.PIDS-...-android.apk`，約 14 MB
 
 Android 安裝時需要允許「安裝未知來源應用程式」。
 
@@ -55,4 +55,4 @@ Android 安裝時需要允許「安裝未知來源應用程式」。
 
 - 程式碼：GNU GPL v3.0，見 [LICENSE](LICENSE)
 - 文件與素材：CC BY-SA 4.0，見 [LICENSE-CONTENT.txt](LICENSE-CONTENT.txt)
-- Myriad Pro 為 Adobe 商業字體，不在上述授權範圍內
+- Myriad Pro 為 Adobe 商業字體、DFLiSongHK-W5 為 DynaComware 字體，均不在上述授權範圍內

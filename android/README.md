@@ -22,7 +22,7 @@ android/
         │   └── Weather_icon/     HKO 天气/警告图标
         ├── res/font/
         │   ├── myriad_pro_semibold.otf   英文 + 数字（SemiBold）
-        │   └── genki_min2_tw_b.otf       繁中（GenKiMin2 TW 粗体面）
+        │   └── dflisong_hk_w5.otf        繁中（DFLiSongHK-W5）
         ├── res/mipmap-*/                 启动图标：ic_launcher.png（旧式）+ ic_launcher_foreground.png
         ├── res/mipmap-anydpi-v26/        自适应图标（背景色 #AC2044 取自 MTR 徽标）
         ├── res/values/                   themes.xml / strings.xml / colors.xml
@@ -85,15 +85,15 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n hk.mtr.pids/.MainActivity
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`（约 44 MB，其中广告视频约 24 MB、GenKi 明體
-13 MB）；release APK 约 41 MB（压缩前的旧素材版本约 75 MB）。
+产物：`app/build/outputs/apk/debug/app-debug.apk`（约 40 MB，其中广告视频约 24 MB、DFLiSongHK-W5 明體
+约 9 MB）；release APK 约 37 MB（压缩前的旧素材版本约 75 MB）。
 用 Android Studio 打开 `android/` 目录同样可以，它会自动生成 Gradle wrapper。
 
 ## 已验证（模拟器 API 37，2400×1080 横屏）
 
 - 状态栏：天气图标、`26°C`、`模擬 / SIMULATION`、时钟
 - 四行板与「广告位 + 下一班」两种布局；行底色浅蓝 `#C8EBFA`、线路色圆标
-- 字体：繁中 GenKiMin2 TW、英文与数字 Myriad Pro SemiBold、简中系统字体
+- 字体：繁中 DFLiSongHK-W5、英文与数字 Myriad Pro SemiBold、简中系统字体
 - 乘客负载面板（8 车厢、绿/橙/红负载、车厢号）
 - 图片广告轮播；45 秒中英轮换（`Tsuen Wan` / `3 min` / `SIMULATION`）
 - 设置面板：全部复选框、特别广播/线路/车站三个下拉框，`stations.json` 解析与线路→车站联动
@@ -173,7 +173,8 @@ debug 与 release 统一使用仓库内的 `android/keystore/mtr-pids-release.jk
 
 本仓库**代码**以 GPL-3.0 发布，**文档与素材**以 CC BY-SA 4.0 发布，详见根目录 README 的 Licence 一节。
 
-`genki_min2_tw_b.otf` 为 SIL OFL 1.1（许可原文在 `assets/OFL-GenKiMin2TW.txt`），可随 APK 分发。
+**`dflisong_hk_w5.otf` 为 DynaComware 字体**，字体内嵌授权声明仅允许在单台机器安装、不可出售或分发给他人，
+随 APK 分发前请确认已取得相应授权。
 **`myriad_pro_semibold.otf` 是 Adobe 商业字体**，随 APK 分发需要对应的嵌入授权——发布前请确认授权范围，
 或替换为开源字体（只需替换 `res/font/myriad_pro_semibold.otf` 这一个文件，代码无需改动）。
 

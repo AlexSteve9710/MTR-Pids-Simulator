@@ -20,8 +20,8 @@
   <ItemGroup>
     <Resource Include="Resources\mtr-logo.png" />
     <Resource Include="Resources\Fonts\*.ttf" />
-    <Resource Include="Resources\Fonts\*.otf" Exclude="Resources\Fonts\GenKiMin2TW-B.otf;Resources\Fonts\MyriadPro-Semibold.otf" />
-    <None Update="Resources\Fonts\GenKiMin2TW-B.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Resources\Fonts\*.otf" Exclude="Resources\Fonts\DFLiSongHK-W5.otf;Resources\Fonts\MyriadPro-Semibold.otf" />
+    <None Update="Resources\Fonts\DFLiSongHK-W5.otf" CopyToOutputDirectory="PreserveNewest" />
     <!-- Loaded from their file URIs at runtime (Latin text, digits on the PIDS display). -->
     <None Update="Resources\Fonts\MyriadPro-Regular.otf" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Resources\Fonts\MyriadPro-Semibold.otf" CopyToOutputDirectory="PreserveNewest" />

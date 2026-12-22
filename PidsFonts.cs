@@ -9,7 +9,7 @@ namespace MTR.PIDS;
 /// fallback inside a single composite family:
 ///  - Latin: Myriad Pro Semibold — English text.
 ///  - Digits: Myriad Pro Semibold — every number on the board.
-///  - Chinese: GenKiMin2 TW for Traditional, system faces for Simplified.
+///  - Chinese: DFLiSongHK-W5 for Traditional, system faces for Simplified.
 /// The settings panel keeps the embedded Myriad Pro + Noto Serif TC pair.
 ///
 /// The display faces are copied next to the executable and loaded from their file
@@ -38,7 +38,8 @@ public static class PidsFonts
 
     /// <summary>Traditional Chinese on the PIDS display.</summary>
     public static readonly FontFamily ChineseTraditional =
-        new(new Uri(Path.Combine(FontFolder, "GenKiMin2TW-B.otf")).AbsoluteUri + "#GenKiMin2 TW");
+        LoadFace("DFLiSongHK-W5.otf", ["DFLiSongHK W5", "DFLiSongHK-W5", "DFLiSongHK"],
+            new FontFamily("Microsoft JhengHei UI, Microsoft YaHei UI, SimSun"));
 
     /// <summary>Simplified Chinese on the PIDS display.</summary>
     public static readonly FontFamily ChineseSimplified =

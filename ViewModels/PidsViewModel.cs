@@ -149,7 +149,7 @@ public sealed class PidsViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Latin text and digits use the Semibold face; the Chinese faces keep their own
-    /// weight (GenKiMin2 TW is already the bold face of its family). Nothing is
+    /// weight (DFLiSongHK-W5 is a single-weight face). Nothing is
     /// emboldened synthetically.
     /// </summary>
     public FontWeight DestinationFontWeight => LanguageFontWeight;

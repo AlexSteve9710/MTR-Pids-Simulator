@@ -17,8 +17,8 @@ object PidsFonts {
     /** English text and digits — Myriad Pro Semibold. */
     val latin = FontFamily(Font(R.font.myriad_pro_semibold, weight = FontWeight.SemiBold))
 
-    /** Traditional Chinese — GenKiMin2 TW, the bold face. */
-    val chineseTraditional = FontFamily(Font(R.font.genki_min2_tw_b))
+    /** Traditional Chinese — DFLiSongHK-W5. */
+    val chineseTraditional = FontFamily(Font(R.font.dflisong_hk_w5))
 
     /** Simplified Chinese — the system CJK face. */
     val chineseSimplified = FontFamily.Default
